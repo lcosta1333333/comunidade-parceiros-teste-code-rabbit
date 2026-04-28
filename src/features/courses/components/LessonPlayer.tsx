@@ -1,15 +1,12 @@
+// components/LessonPlayer.tsx
 "use client";
 
-import * as React from "react";
 import { CheckCircle, Circle, MessageSquare, ChevronLeft, ChevronRight, File, Link as LinkIcon, Download, ExternalLink } from 'lucide-react';
 import { Lesson, UserProgress } from '../types';
 import { useToggleProgress } from '../hooks/useToggleProgress';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { VideoPlayer } from './VideoPlayer';
-import ReactMarkdown from 'react-markdown';
-import { toast } from 'sonner';
 
 interface LessonPlayerProps {
   userId: string;
@@ -20,6 +17,10 @@ interface LessonPlayerProps {
   nextLessonId?: string;
   prevLessonId?: string;
 }
+
+import { VideoPlayer } from './VideoPlayer';
+import ReactMarkdown from 'react-markdown';
+import { toast } from 'sonner';
 
 export function LessonPlayer({ 
   userId, 
@@ -57,7 +58,11 @@ export function LessonPlayer({
 
   const handleDiscuss = () => {
     toast.info("Redirecionando para a comunidade...", { duration: 2000 });
+    // Pré-preenche os dados para o PostComposer na página da comunidade
+    const title = encodeURIComponent(`Dúvida sobre: ${lesson.title}`);
+    const body = encodeURIComponent(`Estou na aula '${lesson.title}' e tenho a seguinte dúvida:\n\n`);
     
+    // Novos parâmetros de contexto
     const params = new URLSearchParams({
       openComposer: 'true',
       title: `Dúvida sobre: ${lesson.title}`,
@@ -137,7 +142,7 @@ export function LessonPlayer({
           {/* Texto / Materiais (Markdown) */}
           <div className="bg-card border border-border/40 rounded-3xl p-2xl shadow-sm min-h-[100px]">
             <div className="prose prose-slate max-w-none prose-sm sm:prose-base dark:prose-invert">
-              {lesson.content && (
+              {lesson.content ? (
                 <ReactMarkdown>{lesson.content}</ReactMarkdown>
               )}
             </div>
