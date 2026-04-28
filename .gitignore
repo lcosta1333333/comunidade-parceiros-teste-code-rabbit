@@ -1,0 +1,74 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+*.log
+*.txt
+.env
+.env*.local
+.env.vercel
+
+# vercel
+.vercel
+vercel_*.log
+vercel_output.txt
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# agents & tools
+.adal/
+.agents/
+.augment/
+.bob/
+.claude/
+.codebuddy/
+.commandcode/
+.continue/
+.cortex/
+.crush/
+.factory/
+.goose/
+.iflow/
+.junie/
+.kilocode/
+.kiro/
+.kode/
+.mcpjam/
+.mux/
+.neovate/
+.openhands/
+.pi/
+.pochi/
+.qoder/
+.qwen/
+.roo/
+.skills/
+.trae/
+.vibe/
+.vscode/
+.windsurf/
+.zencoder/
+skills/
+skills-lock.json
+
+# specific files
+node_modules_corrupted_*/
+package-lock*.json
+!package-lock.json

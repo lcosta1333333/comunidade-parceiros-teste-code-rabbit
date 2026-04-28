@@ -1,0 +1,158 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ==================================
+       1. PRIMITIVOS (Fonte da Verdade)
+       ================================== */
+       
+    /* Colors - Neutral */
+    --clr-white: #FFFFFF;
+    --clr-grey-25: #F5F7F9;
+    --clr-grey-50: #EBEBEB;
+    --clr-grey-100: #D6D6D6;
+    --clr-grey-200: #9E9E9E;
+    --clr-grey-300: #636363;
+    --clr-grey-400: #373737;
+    --clr-grey-500: #272727;
+    --clr-grey-600: #1C1C1E;
+    --clr-grey-700: #2C2C2E;
+    --clr-black: #121212;
+
+    /* Colors - Brand / Feedback */
+    --clr-purple-500: #644ED0;
+    --clr-tangerina-500: #FF5B12;
+    --clr-green-500: #007E47;
+    --clr-orange-500: #E27E00;
+    --clr-red-500: #C12828;
+    --clr-blue-500: #005AA3;
+
+    /* Spacing Scale */
+    --space-3xs: 2px;
+    --space-2xs: 4px;
+    --space-xs: 8px;
+    --space-s: 12px;
+    --space-md: 20px;
+    --space-lg: 32px;
+    --space-xl: 40px;
+    --space-2xl: 48px;
+    --space-3xl: 72px;
+    --space-4xl: 88px;
+
+    /* Radius Scale (SRG - Sistema de Raio Geométrico) */
+    --radius-xs: 2px;   /* Extra Small elements (Tooltips) */
+    --radius-s: 4px;    /* Small elements (Badges, Status) */
+    --radius-m: 6px;    /* Medium elements (Inputs, Selects) */
+    --radius-l: 8px;    /* Large elements (Buttons - MANDATORY) */
+    --radius-xl: 12px;  /* Extra Large elements (Cards, Sidebar sections) */
+    --radius-2xl: 16px; /* Huge elements (Modals, Hero banners) */
+    --radius-3xl: 24px; /* Legacy/Special cases only */
+    --radius-4xl: 32px; /* Legacy/Special cases only */
+
+    /* Border Width Scale */
+    --border-none: 0px;
+    --border-sm: 1px;
+    --border-md: 2px;
+    --border-lg: 4px;
+
+    /* Target Device Paddings & Layout */
+    --pad-mobile: 16px;
+    --pad-tablet: 32px;
+    --pad-desktop: 116px;
+    --sidebar-width: 280px;
+
+    /* ==================================
+       2. CAMADA SEMÂNTICA (Shadcn UI Base)
+       ================================== */
+    --background: var(--clr-grey-25);
+    --foreground: var(--clr-grey-700);
+
+    --card: var(--clr-white);
+    --card-foreground: var(--clr-grey-700);
+
+    --popover: var(--clr-white);
+    --popover-foreground: var(--clr-grey-700);
+
+    --primary: var(--clr-purple-500);
+    --primary-foreground: var(--clr-white);
+
+    --secondary: var(--clr-tangerina-500);
+    --secondary-foreground: var(--clr-white);
+
+    --muted: var(--clr-grey-50);
+    --muted-foreground: var(--clr-grey-300);
+
+    --accent: var(--clr-grey-100);
+    --accent-foreground: var(--clr-grey-700);
+
+    --destructive: var(--clr-red-500);
+    --destructive-foreground: var(--clr-white);
+
+    --success: var(--clr-green-500);
+    --success-foreground: var(--clr-white);
+
+    --warning: var(--clr-orange-500);
+    --warning-foreground: var(--clr-white);
+
+    --info: var(--clr-blue-500);
+    --info-foreground: var(--clr-white);
+
+    --border: var(--clr-grey-100);
+    --input: var(--clr-grey-50);
+    --ring: var(--clr-purple-500);
+
+    /* Mapeando o Alias "Radius" padrão exigido pelo Shadcn para um dos nossos sizes primitivos */
+    --radius: var(--radius-l);
+
+    /* Sidebar Variables (Shadcn UI) */
+    --sidebar-background: var(--clr-white);
+    --sidebar-foreground: var(--clr-grey-700);
+    --sidebar-primary: var(--clr-purple-500);
+    --sidebar-primary-foreground: var(--clr-white);
+    --sidebar-accent: var(--clr-grey-25);
+    --sidebar-accent-foreground: var(--clr-grey-700);
+    --sidebar-border: var(--clr-grey-50);
+    --sidebar-ring: var(--clr-purple-500);
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-poppins), sans-serif;
+  }
+}
+
+/* ==================================
+   DESIGN SYSTEM — Components
+   ================================== */
+@layer components {
+  /**
+   * .modal-backdrop
+   * Padrão de overlay para todos os modais, drawers e dialogs.
+   * Preto 90% + backdrop-blur 5px — padrão único do produto.
+   * USO: <div class="modal-backdrop" onClick={onClose} />
+   */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+
+  /**
+   * .modal-backdrop-light
+   * Variante para sidebars/painéis secundários (preto 60%, blur 3px).
+   */
+  .modal-backdrop-light {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+}
