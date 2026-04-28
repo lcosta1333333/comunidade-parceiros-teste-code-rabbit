@@ -30,6 +30,7 @@ interface Stats {
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     async function fetchStats() {
@@ -102,8 +103,6 @@ export default function AdminDashboardPage() {
       description: "Aguardando moderação."
     }
   ];
-
-  const router = useRouter();
 
   return (
     <div className="flex flex-col gap-12 animate-in fade-in duration-700">

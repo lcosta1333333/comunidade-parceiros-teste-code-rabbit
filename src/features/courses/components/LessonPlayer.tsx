@@ -142,7 +142,7 @@ export function LessonPlayer({
           {/* Texto / Materiais (Markdown) */}
           <div className="bg-card border border-border/40 rounded-3xl p-2xl shadow-sm min-h-[100px]">
             <div className="prose prose-slate max-w-none prose-sm sm:prose-base dark:prose-invert">
-              {lesson.content ? (
+              {lesson.content && (
                 <ReactMarkdown>{lesson.content}</ReactMarkdown>
               )}
             </div>
