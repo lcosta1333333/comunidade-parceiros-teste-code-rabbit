@@ -11,17 +11,17 @@ import {
   ArrowRight, 
   BookOpen, 
   Check, 
-  Circle,
   Trophy,
-  Shield,
   Star,
   Sparkles
 } from "lucide-react";
-import type { Milestone, UserLevel, NextStepType, HomeJourneyConfig } from "../utils/home-logic";
+import type { Milestone, UserLevel, HomeJourneyConfig, ActiveCampaign } from "../utils/home-logic";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CMSLabel } from "@/components/shared/cms-label";
+import { CampaignDetailsModal } from "@/features/campaigns/components/campaign-details-modal";
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
 
 interface HeroProps {
   userName: string;
@@ -110,7 +110,7 @@ export const HeroSection: React.FC<HeroProps> = ({
 
           {level.next_pts && (
             <p className="text-11 font-medium text-muted-foreground text-center md:text-right">
-              Faltam <span className="font-bold text-foreground">{level.next_pts - xp}</span> XP para o nível {level.id + 1}
+              Faltam <span className="font-bold text-foreground">{level.next_pts - (xp ?? 0)}</span> XP para o nível {level.id + 1}
             </p>
           )}
         </div>
@@ -198,15 +198,27 @@ export function JourneyCard({
   milestones,
   buttonText, 
   onClick,
-  config
+  config,
+  activeCampaign
 }: { 
   progress?: number;
   milestones: Milestone[];
   buttonText: string;
   onClick?: () => void;
   config?: HomeJourneyConfig;
+  activeCampaign?: ActiveCampaign | null;
 }) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const hasProgress = progress !== undefined;
+  
+  const handleAction = () => {
+    if (activeCampaign) {
+      setIsModalOpen(true);
+    } else if (onClick) {
+      onClick();
+    }
+  };
+
   return (
     <section className="flex flex-col gap-3 h-full">
       <h2 className="text-12 font-bold text-muted-foreground tracking-tight px-1 uppercase letter-spacing-widest">
@@ -283,7 +295,7 @@ export function JourneyCard({
         
         <div className="relative z-10 pt-2">
           <Button 
-            onClick={onClick}
+            onClick={handleAction}
             className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-black tracking-tight text-14 shadow-lg shadow-primary/20 transition-all active:scale-[0.98] rounded-xl hover:translate-y-[-1px]"
           >
             {config?.cta_label || buttonText}
@@ -291,6 +303,12 @@ export function JourneyCard({
           </Button>
         </div>
       </div>
+
+      <CampaignDetailsModal 
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        campaign={activeCampaign}
+      />
     </section>
   );
 }

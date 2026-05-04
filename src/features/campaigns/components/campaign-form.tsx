@@ -41,6 +41,18 @@ const campaignSchema = z.object({
   rules_text: z.string().optional(),
   banner_url: z.string().url("URL do banner inválida").optional().or(z.literal("")),
   show_ranking: z.boolean().default(true),
+}).refine((data) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return data.start_date >= today;
+}, {
+  message: "A data de início não pode ser anterior a hoje",
+  path: ["start_date"],
+}).refine((data) => {
+  return data.end_date >= data.start_date;
+}, {
+  message: "A data de fim não pode ser anterior à data de início",
+  path: ["end_date"],
 });
 
 type CampaignFormValues = z.infer<typeof campaignSchema>;
@@ -84,7 +96,7 @@ export function CampaignForm({ initialData, onSubmit, isLoading }: CampaignFormP
             id="name" 
             {...form.register("name")} 
             placeholder="Ex: Season 1: O Início"
-            className="h-12"
+            className="h-12 bg-white text-foreground border-input focus:ring-primary/10"
           />
           {form.formState.errors.name && (
             <p className="text-12 text-red-500 font-medium">{form.formState.errors.name.message}</p>
@@ -98,7 +110,7 @@ export function CampaignForm({ initialData, onSubmit, isLoading }: CampaignFormP
             onValueChange={(value: any) => form.setValue("status", value)} 
             defaultValue={form.getValues("status")}
           >
-            <SelectTrigger className="h-12">
+            <SelectTrigger className="h-12 bg-white text-foreground border-input focus:ring-primary/10">
               <SelectValue placeholder="Selecione o status" />
             </SelectTrigger>
             <SelectContent>
@@ -117,27 +129,31 @@ export function CampaignForm({ initialData, onSubmit, isLoading }: CampaignFormP
               <Button
                 variant={"outline"}
                 className={cn(
-                  "w-full h-12 justify-start text-left font-normal",
+                  "w-full h-12 justify-start text-left font-normal bg-white text-foreground border-input hover:bg-neutral-50",
                   !form.watch("start_date") && "text-muted-foreground"
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
                 {form.watch("start_date") ? (
-                  format(form.watch("start_date"), "PPP", { locale: ptBR })
+                  format(form.watch("start_date"), "dd/MM/yyyy", { locale: ptBR })
                 ) : (
                   <span>Selecione uma data</span>
                 )}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
+            <PopoverContent className="w-auto p-0 z-[100] bg-white opacity-100 shadow-xl border border-gray-200" align="start">
               <Calendar
                 mode="single"
                 selected={form.watch("start_date")}
                 onSelect={(date) => date && form.setValue("start_date", date)}
                 initialFocus
+                className="bg-white"
               />
             </PopoverContent>
           </Popover>
+          {form.formState.errors.start_date && (
+            <p className="text-12 text-red-500 font-medium">{form.formState.errors.start_date.message}</p>
+          )}
         </div>
 
         {/* Data Fim */}
@@ -148,27 +164,31 @@ export function CampaignForm({ initialData, onSubmit, isLoading }: CampaignFormP
               <Button
                 variant={"outline"}
                 className={cn(
-                  "w-full h-12 justify-start text-left font-normal",
+                  "w-full h-12 justify-start text-left font-normal bg-white text-foreground border-input hover:bg-neutral-50",
                   !form.watch("end_date") && "text-muted-foreground"
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
                 {form.watch("end_date") ? (
-                  format(form.watch("end_date"), "PPP", { locale: ptBR })
+                  format(form.watch("end_date"), "dd/MM/yyyy", { locale: ptBR })
                 ) : (
                   <span>Selecione uma data</span>
                 )}
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
+            <PopoverContent className="w-auto p-0 z-[100] bg-white opacity-100 shadow-xl border border-gray-200" align="start">
               <Calendar
                 mode="single"
                 selected={form.watch("end_date")}
                 onSelect={(date) => date && form.setValue("end_date", date)}
                 initialFocus
+                className="bg-white"
               />
             </PopoverContent>
           </Popover>
+          {form.formState.errors.end_date && (
+            <p className="text-12 text-red-500 font-medium">{form.formState.errors.end_date.message}</p>
+          )}
         </div>
       </div>
 
@@ -179,7 +199,7 @@ export function CampaignForm({ initialData, onSubmit, isLoading }: CampaignFormP
           id="description" 
           {...form.register("description")} 
           placeholder="Descreva brevemente o objetivo desta campanha..."
-          className="min-h-[100px]"
+          className="min-h-[100px] bg-white text-foreground border-input focus:ring-primary/10"
         />
       </div>
 
@@ -190,7 +210,7 @@ export function CampaignForm({ initialData, onSubmit, isLoading }: CampaignFormP
           id="banner_url" 
           {...form.register("banner_url")} 
           placeholder="https://exemplo.com/imagem.png"
-          className="h-12"
+          className="h-12 bg-white text-foreground border-input focus:ring-primary/10"
         />
         {form.formState.errors.banner_url && (
           <p className="text-12 text-red-500 font-medium">{form.formState.errors.banner_url.message}</p>
@@ -204,7 +224,7 @@ export function CampaignForm({ initialData, onSubmit, isLoading }: CampaignFormP
           id="rules_text" 
           {...form.register("rules_text")} 
           placeholder="Explique as regras, critérios de pontuação, etc."
-          className="min-h-[150px]"
+          className="min-h-[150px] bg-white text-foreground border-input focus:ring-primary/10"
         />
       </div>
 

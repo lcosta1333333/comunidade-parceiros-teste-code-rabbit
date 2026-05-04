@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Configuração restaurada para o padrão da plataforma
   reactStrictMode: true,
   images: {
     remotePatterns: [
@@ -9,12 +8,6 @@ const nextConfig = {
         hostname: '**',
       },
     ],
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
   },
 };
 

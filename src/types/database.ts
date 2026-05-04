@@ -243,6 +243,50 @@ export interface Database {
           show_ranking?: boolean;
         };
       };
+
+      // === CAMPANHAS: Missões ===
+      campaign_missions: {
+        Row: {
+          id: string;
+          campaign_id: string;            // FK → campaigns.id
+          title: string;
+          description: Nullable<string>;
+          xp_reward: number;
+          validation_type: 'manual' | 'auto';
+          proof_required: boolean;
+          proof_type: Nullable<'image' | 'text' | 'link' | 'any'>;
+          max_completions: Nullable<number>;
+          order: number;
+          status: 'active' | 'inactive';
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          campaign_id: string;
+          title: string;
+          description?: Nullable<string>;
+          xp_reward?: number;
+          validation_type?: 'manual' | 'auto';
+          proof_required?: boolean;
+          proof_type?: Nullable<'image' | 'text' | 'link' | 'any'>;
+          max_completions?: Nullable<number>;
+          order?: number;
+          status?: 'active' | 'inactive';
+        };
+        Update: {
+          id?: string;
+          campaign_id?: string;
+          title?: string;
+          description?: Nullable<string>;
+          xp_reward?: number;
+          validation_type?: 'manual' | 'auto';
+          proof_required?: boolean;
+          proof_type?: Nullable<'image' | 'text' | 'link' | 'any'>;
+          max_completions?: Nullable<number>;
+          order?: number;
+          status?: 'active' | 'inactive';
+        };
+      };
     };
     Views: {
       vw_courses_with_lesson_count: {

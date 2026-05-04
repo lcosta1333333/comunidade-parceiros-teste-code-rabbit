@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { 
-  GraduationCap, Play, Trophy, Star, Filter, ChevronRight, Flame, Target 
+  GraduationCap, Trophy, Star, Filter, ChevronRight 
 } from "lucide-react";
 
 import { useCourses } from "@/features/courses/hooks/useCourses";

@@ -8,7 +8,7 @@ import { LessonPlayer } from "@/features/courses/components/LessonPlayer";
 import { CourseSidebar } from "@/features/courses/components/CourseSidebar";
 import { useAuth } from "@/providers/auth-provider";
 import { useEffect, useState } from "react";
-import { Lesson, CourseWithProgress } from "@/features/courses/types";
+import { Lesson } from "@/features/courses/types";
 import { useContextSidebar } from "@/hooks/use-context-sidebar";
 
 export default function LessonPage() {

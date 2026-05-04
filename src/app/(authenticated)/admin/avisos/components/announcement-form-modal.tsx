@@ -20,9 +20,7 @@ import {
   Rocket, 
   AlertTriangle, 
   Target,
-  ArrowRight,
   Monitor,
-  Smartphone,
   ShieldCheck,
   Zap,
   Tag

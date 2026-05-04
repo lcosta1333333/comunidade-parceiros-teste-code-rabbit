@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { X, User as UserIcon } from "lucide-react";
+import { X } from "lucide-react";
 import { Profile } from "@/features/profiles/types";
 
 interface FollowersListModalProps {

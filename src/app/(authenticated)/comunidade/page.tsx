@@ -302,7 +302,7 @@ function ComunidadeContent() {
     setIsComposerOpen(true);
   };
 
-  const currentTab = FEED_TABS.find(t => t.mode === feedMode)!;
+  const _currentTab = FEED_TABS.find(t => t.mode === feedMode)!;
 
   return (
     <ProfileModalProvider onOpenPost={setSelectedPostId}>

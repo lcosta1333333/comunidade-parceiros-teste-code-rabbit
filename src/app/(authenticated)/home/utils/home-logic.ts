@@ -49,6 +49,15 @@ export interface HomeJourneyConfig {
   is_active: boolean;
 }
 
+/**
+ * Novo formato vindo da campaignsApi
+ */
+import { Campaign, Mission } from "@/features/campaigns/types";
+
+export type ActiveCampaign = Campaign & {
+  missions: Mission[];
+};
+
 export interface UserLevel {
   id: number;
   label: string;
@@ -69,6 +78,7 @@ export interface HomeViewState {
   continueLearning?: CurrentCourse;
   journey: {
     config?: HomeJourneyConfig; // Dados dinâmicos do CMS
+    raw?: ActiveCampaign | null; // Dados brutos para o modal
     progress: number;
     milestones: Milestone[];
     nextStep: {
@@ -84,7 +94,10 @@ import { RANK_LEVELS, getUserLevel, getNextLevel } from "@/config/rank-levels";
  * Resolve o estado de visualização da Home baseado no estado do usuário.
  * Centraliza toda a lógica condicional em um lugar testável.
  */
-export function getHomeViewState(state: HomeState, cmsJourney?: HomeJourneyConfig): HomeViewState {
+export function getHomeViewState(
+  state: HomeState, 
+  activeCampaign?: ActiveCampaign | null
+): HomeViewState {
   // Proteção contra estado nulo
   if (!state) {
     return {
@@ -112,19 +125,18 @@ export function getHomeViewState(state: HomeState, cmsJourney?: HomeJourneyConfi
   // Mapear Milestones
   let milestones: Milestone[] = [];
 
-  if (cmsJourney && cmsJourney.steps?.length > 0) {
-    // 1. Encontrar o primeiro passo incompleto (O(N))
-    const firstIncompleteIndex = cmsJourney.steps.findIndex(step => !checkCompleted(step.milestone_id, state));
-    
-    // 2. Mapear metas (O(N))
-    milestones = cmsJourney.steps.map((step, index) => ({
-      id: step.milestone_id,
-      label: step.label,
-      completed: checkCompleted(step.milestone_id, state),
-      isCurrent: index === firstIncompleteIndex
+  if (activeCampaign && activeCampaign.missions?.length > 0) {
+    // 1. Encontrar o primeiro incompleto (Aqui simplificamos, mas no futuro cruzaremos com submissions)
+    // Por enquanto, apenas listamos as missões como milestones
+    milestones = activeCampaign.missions.map((mission, index) => ({
+      id: mission.id,
+      label: mission.title,
+      // Temporariamente false até termos a query de submissions integrada no home-state
+      completed: false, 
+      isCurrent: index === 0 // Mock: primeira missão é a atual
     }));
   } else {
-    // Fallback Legado
+    // Fallback Legado (Se não houver campanha ativa)
     const legacySteps = [
       { id: 'course', label: "Começar um curso" },
       { id: 'post', label: "Criar uma publicação" },
@@ -141,18 +153,18 @@ export function getHomeViewState(state: HomeState, cmsJourney?: HomeJourneyConfi
     }));
   }
 
-  // Calcular progresso da jornada (0–100) com proteção contra divisão por zero
+  // Calcular progresso da jornada (0–100)
   const doneCount = milestones.filter((m) => m.completed).length;
-  const totalSteps = Math.max(1, cmsJourney?.total_steps || milestones.length);
+  const totalSteps = Math.max(1, milestones.length);
   const journeyProgress = Math.min(100, Math.round((doneCount / totalSteps) * 100));
 
   // Determinar o próximo passo (CTA)
   let nextStep: { type: NextStepType; buttonText: string };
 
-  if (cmsJourney && cmsJourney.cta_enabled) {
+  if (activeCampaign) {
      nextStep = { 
        type: "JOURNEY", 
-       buttonText: cmsJourney.cta_label 
+       buttonText: "Ver detalhes da campanha" 
      };
   } else {
     if (!state?.hasStartedCourse) {
@@ -179,7 +191,19 @@ export function getHomeViewState(state: HomeState, cmsJourney?: HomeJourneyConfi
     showContinueLearning: !!state?.hasCourseInProgress && !!state?.currentCourse,
     continueLearning: state?.currentCourse,
     journey: {
-      config: cmsJourney,
+      config: activeCampaign ? {
+        id: activeCampaign.id,
+        title: activeCampaign.name,
+        description: activeCampaign.description || "",
+        badge_label: "CAMPANHA ATIVA",
+        cta_label: "Ver Campanha",
+        cta_link: "#",
+        cta_enabled: true,
+        total_steps: activeCampaign.missions.length,
+        steps: activeCampaign.missions.map(m => ({ label: m.title, milestone_id: m.id })),
+        is_active: true
+      } : undefined,
+      raw: activeCampaign,
       progress: journeyProgress,
       milestones,
       nextStep,

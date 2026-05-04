@@ -79,14 +79,14 @@ export const getPosts = async (userId?: string, mode: FeedMode = "recent"): Prom
   });
 
   if (mode === "unanswered") {
-    return mapped.filter(p => p.commentCount === 0);
+    return mapped.filter((p: PostSummary) => p.commentCount === 0);
   }
 
   if (mode === "hot") {
     // Score: likes * 2 + comentários * 3, com decaimento por idade
     const now = Date.now();
     return mapped
-      .map(p => {
+      .map((p: PostSummary) => {
         const ageHours = (now - new Date(p.createdAt).getTime()) / 3600000;
         const score = (p.likesCount * 2 + p.commentCount * 3) / Math.pow(ageHours + 2, 1.2);
         return { ...p, _score: score };

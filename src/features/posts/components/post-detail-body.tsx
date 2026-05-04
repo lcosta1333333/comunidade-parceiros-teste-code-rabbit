@@ -2,7 +2,7 @@ import { PostDetail } from "../types";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { X, Play, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { VideoPlayer } from "@/features/courses/components/VideoPlayer";
 import { Button } from "@/components/ui/button";
 

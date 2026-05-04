@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useRef } from "react";
 import { 
-  Heart, MessageSquare, Bookmark, MoreHorizontal, 
-  Maximize2, X, CheckCircle2, MessageSquarePlus, Flag, Edit2, Trash2 
+  Heart, MessageSquare, MoreHorizontal, 
+ X, MessageSquarePlus, Flag, Edit2, Trash2 
 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { 
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
+
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -122,9 +122,9 @@ export function PostDetailPanel({ postId, onClose }: PostDetailPanelProps) {
     }
   }, [postId]);
 
-  const userAvatar = user?.user_metadata?.avatar_url || "";
+  const _userAvatar = user?.user_metadata?.avatar_url || "";
   const userName = user?.user_metadata?.full_name || user?.email || "Usuário";
-  const userInitials = userName.substring(0, 2).toUpperCase();
+  const _userInitials = userName.substring(0, 2).toUpperCase();
 
   const canEdit = user?.id === renderPost?.author.id;
   const canDelete = user?.id === renderPost?.author.id || isAdmin;

@@ -1,7 +1,6 @@
 "use client";
 
 import { AdminReportList } from "@/features/moderation/components/admin-report-list";
-import { ShieldCheck } from "lucide-react";
 
 import { ShieldAlert } from "lucide-react";
 

@@ -47,7 +47,7 @@ export default function LoginPage() {
       } else {
         router.replace("/home");
       }
-    } catch (err) {
+    } catch (_err) {
       clearTimeout(safetyTimeout);
       setError("Erro inesperado ao entrar. Tente novamente.");
       setLoading(false);

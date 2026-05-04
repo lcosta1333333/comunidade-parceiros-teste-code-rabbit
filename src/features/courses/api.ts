@@ -18,26 +18,34 @@ export const coursesApi = {
 
   // Buscar trilhas de aprendizado
   async getLearningPaths() {
-    const { data: paths, error } = await supabase
-      .from('learning_paths')
-      .select(`
-        *,
-        path_courses (
-          order,
-          course:courses (*)
-        )
-      `)
-      .order('created_at', { ascending: true });
+    try {
+      const { data: paths, error } = await supabase
+        .from('learning_paths')
+        .select(`
+          *,
+          path_courses (
+            order,
+            course:courses (*)
+          )
+        `)
+        .order('created_at', { ascending: true });
 
-    if (error) throw error;
-    
-    // Transformar para um formato mais amigável
-    return (paths || []).map(p => ({
-      ...p,
-      courses: p.path_courses
-        .sort((a: any, b: any) => a.order - b.order)
-        .map((pc: any) => pc.course)
-    }));
+      if (error) {
+        // Tabela pode não existir ainda — retorna vazio sem poluir console
+        console.debug('learning_paths indisponível:', error.message);
+        return [];
+      }
+      
+      // Transformar para um formato mais amigável
+      return (paths || []).map(p => ({
+        ...p,
+        courses: p.path_courses
+          .sort((a: any, b: any) => a.order - b.order)
+          .map((pc: any) => pc.course)
+      }));
+    } catch {
+      return [];
+    }
   },
 
   // Buscar detalhes do curso (modulos e aulas incluidos)
@@ -70,14 +78,23 @@ export const coursesApi = {
 
     if (lessonsRes.error) throw lessonsRes.error;
 
-    // Busca materiais das aulas
+    // Busca materiais das aulas (tabela pode não existir ainda)
     const lessonIds = lessonsRes.data.map(l => l.id);
-    const { data: materials, error: materialsError } = await supabase
-      .from('lesson_materials')
-      .select('*')
-      .in('lesson_id', lessonIds);
+    let materials: any[] = [];
+    try {
+      const { data: materialsData, error: materialsError } = await supabase
+        .from('lesson_materials')
+        .select('*')
+        .in('lesson_id', lessonIds);
 
-    if (materialsError) throw materialsError;
+      if (!materialsError) {
+        materials = materialsData || [];
+      } else {
+        console.debug('lesson_materials indisponível:', materialsError.message);
+      }
+    } catch {
+      // tabela inexistente — prossegue com array vazio
+    }
 
     // Sort lessons correctly: by module index in modulesRes and then by order
     const moduleOrderMap = new Map(modulesRes.data.map((m, index) => [m.id, index]));

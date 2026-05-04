@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, Loader2, BookOpen, MessageSquare, User } from "lucide-react";
+import { Loader2, BookOpen, MessageSquare, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { useDebounce } from "use-debounce";
 import { useProfileModal } from "@/providers/profile-modal-provider";
-import { cn } from "@/lib/utils";
 import {
   CommandDialog,
   CommandEmpty,
@@ -124,7 +123,7 @@ export function SearchDialog() {
         )}
         
         {!isLoading && results.length === 0 && query.length > 1 && (
-          <CommandEmpty>Nenhum resultado encontrado para "{query}".</CommandEmpty>
+          <CommandEmpty>Nenhum resultado encontrado para &ldquo;{query}&rdquo;.</CommandEmpty>
         )}
 
         {isError && (

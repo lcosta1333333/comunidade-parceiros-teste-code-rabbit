@@ -27,7 +27,6 @@ import {
 import { PRIMARY_NAVIGATION, ADMIN_NAVIGATION } from "@/config/navigation";
 import { 
   SidebarGroup, 
-  SidebarGroupLabel, 
   SidebarGroupContent,
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/ui/logo";
@@ -291,8 +290,7 @@ export function GlobalSidebar() {
                   className="group/collapsible"
                 >
                   <SidebarGroup className="p-0">
-                    <CollapsibleTrigger asChild>
-                      <button className={cn(
+                    <CollapsibleTrigger className={cn(
                         "px-2 h-8 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all group flex items-center justify-between w-full text-left outline-none focus-visible:ring-1 focus-visible:ring-ring",
                         "group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:-mt-8",
                         isCollapsed && "justify-center px-0 h-10 w-10 mx-auto rounded-lg opacity-100 mt-0"
@@ -307,7 +305,6 @@ export function GlobalSidebar() {
                           <span className="truncate mr-2">{group.title}</span>
                           <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 opacity-50" />
                         </div>
-                      </button>
                     </CollapsibleTrigger>
                     <CollapsibleContent className="animate-in fade-in slide-in-from-top-1">
                       <SidebarGroupContent>

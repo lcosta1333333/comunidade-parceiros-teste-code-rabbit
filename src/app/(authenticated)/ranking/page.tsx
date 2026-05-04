@@ -11,16 +11,12 @@ import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { AppContainer } from "@/components/shared/app-container";
 import { RANK_LEVELS, getUserLevel, getNextLevel, getLevelProgress, getPointsToNextLevel } from "@/config/rank-levels";
-import { Button } from "@/components/ui/button";
 import { 
   CalendarDays, 
   CalendarRange, 
   Infinity, 
   Trophy, 
   Lock, 
-  CheckCircle2, 
-  Info,
-  X,
   FilePlus,
   MessageSquare,
   Heart,
@@ -63,8 +59,8 @@ export default function RankingPage() {
     async function fetchUserData() {
       try {
         const [{ data: stats }, { data: profile }] = await Promise.all([
-          supabase.from('user_stats').select('total_points').eq('user_id', user.id).maybeSingle(),
-          supabase.from('profiles').select('name, avatar_url').eq('id', user.id).maybeSingle(),
+          supabase.from('user_stats').select('total_points').eq('user_id', user!.id).maybeSingle(),
+          supabase.from('profiles').select('name, avatar_url').eq('id', user!.id).maybeSingle(),
         ]);
 
         if (isMounted) {
@@ -215,7 +211,7 @@ export default function RankingPage() {
       <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-2 p-1.5 bg-muted/20 border border-border/30 rounded-xl w-full lg:w-auto">
           {filters.map((f) => {
-            const Icon = f.icon;
+            const _Icon = f.icon;
             return (
               <button
                 key={f.id}
@@ -234,10 +230,8 @@ export default function RankingPage() {
         </div>
         
         <Dialog>
-          <DialogTrigger asChild>
-            <button className="text-12 font-bold tracking-tight text-muted-foreground/60 hover:text-primary transition-colors inline-flex items-center gap-1.5 underline underline-offset-8 decoration-dotted">
+          <DialogTrigger className="text-12 font-bold tracking-tight text-muted-foreground/60 hover:text-primary transition-colors inline-flex items-center gap-1.5 underline underline-offset-8 decoration-dotted">
               Regras de Pontuação
-            </button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-2xl rounded-2xl">
             <DialogHeader>
@@ -288,10 +282,8 @@ export default function RankingPage() {
             </div>
 
             <DialogFooter className="mt-4">
-              <DialogClose asChild>
-                <Button className="w-full font-bold tracking-tight h-12 rounded-lg shadow-lg">
+              <DialogClose className="w-full font-bold tracking-tight h-12 rounded-lg shadow-lg inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm cursor-pointer">
                   <CMSLabel id="ranking.dialog.button" fallback="Entendi, valeu!" />
-                </Button>
               </DialogClose>
             </DialogFooter>
           </DialogContent>

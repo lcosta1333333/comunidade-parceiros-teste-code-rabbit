@@ -1,4 +1,4 @@
-import { Home, Users, Trophy, Settings, BookOpen, ShieldCheck, Zap, History, LayoutDashboard, Map } from "lucide-react";
+import { Home, Users, Trophy, BookOpen, ShieldCheck, Zap, History, LayoutDashboard } from "lucide-react";
 
 // Navegação principal orientada ao fluxo do produto
 export const PRIMARY_NAVIGATION = [
@@ -35,7 +35,7 @@ export const ADMIN_NAVIGATION = [
   {
     title: "Gestão de Conteúdo (CMS)",
     items: [
-      { label: "Jornada do Usuário", href: "/admin/cms/jornada", icon: Map },
+
       { label: "Campanhas e Seasons", href: "/admin/cms/campanhas", icon: Trophy },
       { label: "Editor de Textos", href: "/admin/cms/labels", icon: LayoutDashboard },
       { label: "Avisos Globais", href: "/admin/avisos", icon: ShieldCheck },

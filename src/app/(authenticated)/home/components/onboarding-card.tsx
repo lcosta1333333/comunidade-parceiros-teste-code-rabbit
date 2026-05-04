@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, Rocket, Target, Users } from "lucide-react";
+import { CheckCircle2, Circle, Rocket, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CMSLabel } from "@/components/shared/cms-label";

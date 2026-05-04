@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, MessageSquare, Heart, Mail, CheckCircle2 } from "lucide-react";
+import { Bell, MessageSquare, Heart, CheckCircle2 } from "lucide-react";
 import { useNotifications, Notification } from "../hooks/use-notifications";
 import { useAuth } from "@/providers/auth-provider";
 import { useRouter } from "next/navigation";

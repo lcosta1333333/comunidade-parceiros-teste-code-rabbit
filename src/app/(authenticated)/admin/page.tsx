@@ -7,7 +7,6 @@ import {
   MessageSquare, 
   FileText, 
   AlertTriangle, 
-  Loader2,
   TrendingUp,
   Activity
 } from "lucide-react";

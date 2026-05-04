@@ -1,4 +1,5 @@
-import { getHomeViewState, HomeState, HomeJourneyConfig } from './home-logic';
+import { getHomeViewState, HomeState } from './home-logic';
+import { ActiveCampaign } from './home-logic';
 
 describe('getHomeViewState', () => {
   const baseState: HomeState = {
@@ -27,46 +28,55 @@ describe('getHomeViewState', () => {
     expect(view.journey.nextStep.type).toBe("POST");
   });
 
-  it('deve lidar com jornada dinâmica do CMS', () => {
-    const cmsJourney: HomeJourneyConfig = {
+  it('deve lidar com campanha dinâmica do CMS', () => {
+    const activeCampaign: ActiveCampaign = {
       id: "j1",
-      badge_label: "Iniciante",
-      title: "Boas vindas",
+      name: "Boas vindas",
       description: "Comece agora",
-      cta_label: "Bora!",
-      cta_link: "/bora",
-      cta_enabled: true,
-      total_steps: 2,
-      steps: [
-        { label: "Primeiro", milestone_id: "course" },
-        { label: "Segundo", milestone_id: "post" }
-      ],
-      is_active: true
+      start_date: new Date().toISOString(),
+      end_date: new Date().toISOString(),
+      status: "active",
+      rules_text: "Bora!",
+      banner_url: null,
+      show_ranking: true,
+      created_at: new Date().toISOString(),
+      missions: [
+        { 
+          id: "m1", 
+          title: "Primeiro", 
+          description: "Missão 1", 
+          campaign_id: "j1", 
+          xp_reward: 100, 
+          validation_type: 'manual', 
+          proof_required: false, 
+          proof_type: null, 
+          max_completions: null, 
+          order: 0, 
+          status: 'active', 
+          created_at: new Date().toISOString() 
+        },
+        { 
+          id: "m2", 
+          title: "Segundo", 
+          description: "Missão 2", 
+          campaign_id: "j1", 
+          xp_reward: 100, 
+          validation_type: 'manual', 
+          proof_required: false, 
+          proof_type: null, 
+          max_completions: null, 
+          order: 1, 
+          status: 'active', 
+          created_at: new Date().toISOString() 
+        }
+      ]
     };
 
     const state: HomeState = { ...baseState, hasStartedCourse: true };
-    const view = getHomeViewState(state, cmsJourney);
+    const view = getHomeViewState(state, activeCampaign);
 
     expect(view.journey.milestones).toHaveLength(2);
-    expect(view.journey.progress).toBe(50); // 1 de 2
-    expect(view.journey.nextStep.buttonText).toBe("Bora!");
-  });
-
-  it('deve proteger contra divisão por zero se a jornada não tiver passos', () => {
-    const cmsJourney: HomeJourneyConfig = {
-      id: "empty",
-      badge_label: "",
-      title: "",
-      description: "",
-      cta_label: "",
-      cta_link: "",
-      cta_enabled: false,
-      total_steps: 0,
-      steps: [],
-      is_active: true
-    };
-    
-    const view = getHomeViewState(baseState, cmsJourney);
-    expect(view.journey.progress).toBe(0);
+    expect(view.journey.progress).toBe(0); // 0 de 2 (missions default to not completed in logic)
+    expect(view.journey.nextStep.buttonText).toBe("Ver detalhes da campanha");
   });
 });

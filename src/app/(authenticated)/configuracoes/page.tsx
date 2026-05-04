@@ -17,7 +17,7 @@ type FeedbackState = {
 
 export default function ConfiguracoesPage() {
   const { user } = useAuth();
-  const router = useRouter();
+  const _router = useRouter();
 
   // Profile data
   const [name, setName] = useState("");
@@ -122,7 +122,7 @@ export default function ConfiguracoesPage() {
         .getPublicUrl(filePath);
 
       setAvatarUrl(publicUrl);
-    } catch (error) {
+    } catch (_error) {
       setFeedback({ type: "error", message: "Erro ao fazer upload do avatar. Verifique se o bucket 'avatars' existe." });
     } finally {
       setIsUploading(false);

@@ -3,11 +3,9 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
-import { AppContainer } from "@/components/shared/app-container";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Save, Search, Type, Globe, Layout, GraduationCap, Trophy, Hash } from "lucide-react";
+import { Save, Search, Type, Globe, Layout, GraduationCap, Trophy, Hash } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { 
   AdminHeader, 

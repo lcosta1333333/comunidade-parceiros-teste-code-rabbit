@@ -16,10 +16,12 @@ import {
   EyeOff,
   CheckCircle2,
   AlertCircle,
-  Clock
+  Clock,
+  Award
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useRouter } from "next/navigation";
 import { 
   Dialog, 
   DialogContent, 
@@ -31,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export default function AdminCampanhasPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
@@ -46,6 +49,7 @@ export default function AdminCampanhasPage() {
     mutationFn: (data: Partial<Campaign>) => campaignsApi.adminCreateCampaign(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] });
+      queryClient.invalidateQueries({ queryKey: ["cms", "active-campaign"] });
       setIsModalOpen(false);
       alert("Campanha criada com sucesso! 🏆");
     }
@@ -56,6 +60,7 @@ export default function AdminCampanhasPage() {
       campaignsApi.adminUpdateCampaign(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] });
+      queryClient.invalidateQueries({ queryKey: ["cms", "active-campaign"] });
       setIsModalOpen(false);
       setEditingCampaign(null);
       alert("Campanha atualizada com sucesso! 🚀");
@@ -66,6 +71,7 @@ export default function AdminCampanhasPage() {
     mutationFn: (id: string) => campaignsApi.adminDeleteCampaign(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] });
+      queryClient.invalidateQueries({ queryKey: ["cms", "active-campaign"] });
       alert("Campanha excluída!");
     }
   });
@@ -142,15 +148,24 @@ export default function AdminCampanhasPage() {
                    campaign.status === 'finished' ? "Finalizada" : "Rascunho"}
                 </div>
                 
-                <div className="flex items-center gap-1">
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="rounded-xl hover:bg-primary/10 hover:text-primary transition-colors"
-                    onClick={() => handleEdit(campaign)}
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="rounded-xl gap-2 hover:bg-primary/10 hover:text-primary transition-colors font-bold"
+                      onClick={() => router.push(`/admin/cms/campanhas/${campaign.id}/missoes`)}
+                    >
+                      <Award className="w-4 h-4" />
+                      Missões
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="rounded-xl hover:bg-primary/10 hover:text-primary transition-colors"
+                      onClick={() => handleEdit(campaign)}
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </Button>
                   <Button 
                     variant="ghost" 
                     size="icon" 
@@ -205,8 +220,8 @@ export default function AdminCampanhasPage() {
 
       {/* Modal Criar/Editar */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-[32px]">
-          <DialogHeader>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden rounded-[32px] p-0 flex flex-col">
+          <DialogHeader className="px-10 pt-10 pb-6 shrink-0">
             <DialogTitle className="text-24 font-black tracking-tight">
               {editingCampaign ? "Editar Campanha" : "Nova Campanha"}
             </DialogTitle>
@@ -215,7 +230,7 @@ export default function AdminCampanhasPage() {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="py-6">
+          <div className="flex-1 overflow-y-auto px-10 pb-10">
             <CampaignForm 
               initialData={editingCampaign}
               onSubmit={onSubmit}

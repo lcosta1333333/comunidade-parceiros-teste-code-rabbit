@@ -59,8 +59,8 @@ export function LessonPlayer({
   const handleDiscuss = () => {
     toast.info("Redirecionando para a comunidade...", { duration: 2000 });
     // Pré-preenche os dados para o PostComposer na página da comunidade
-    const title = encodeURIComponent(`Dúvida sobre: ${lesson.title}`);
-    const body = encodeURIComponent(`Estou na aula '${lesson.title}' e tenho a seguinte dúvida:\n\n`);
+    const _title = encodeURIComponent(`Dúvida sobre: ${lesson.title}`);
+    const _body = encodeURIComponent(`Estou na aula '${lesson.title}' e tenho a seguinte dúvida:\n\n`);
     
     // Novos parâmetros de contexto
     const params = new URLSearchParams({
