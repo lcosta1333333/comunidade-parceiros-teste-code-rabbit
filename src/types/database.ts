@@ -287,6 +287,56 @@ export interface Database {
           status?: 'active' | 'inactive';
         };
       };
+
+      // === COMUNICADOS: Mini CMS ===
+      announcements: {
+        Row: {
+          id: string;
+          title: string;
+          content: Nullable<string>;
+          type: string;
+          variant: string;
+          icon: Nullable<string>;
+          cta_label: Nullable<string>;
+          cta_link: Nullable<string>;
+          is_dismissible: boolean;
+          priority: number;
+          target_role: string;
+          start_at: string;
+          end_at: Nullable<string>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          content?: Nullable<string>;
+          type?: string;
+          variant?: string;
+          icon?: Nullable<string>;
+          cta_label?: Nullable<string>;
+          cta_link?: Nullable<string>;
+          is_dismissible?: boolean;
+          priority?: number;
+          target_role?: string;
+          start_at?: string;
+          end_at?: Nullable<string>;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          content?: Nullable<string>;
+          type?: string;
+          variant?: string;
+          icon?: Nullable<string>;
+          cta_label?: Nullable<string>;
+          cta_link?: Nullable<string>;
+          is_dismissible?: boolean;
+          priority?: number;
+          target_role?: string;
+          start_at?: string;
+          end_at?: Nullable<string>;
+        };
+      };
     };
     Views: {
       vw_courses_with_lesson_count: {

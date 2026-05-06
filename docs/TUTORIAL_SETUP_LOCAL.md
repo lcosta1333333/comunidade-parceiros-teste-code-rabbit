@@ -2,26 +2,29 @@
 
 > [!IMPORTANT]
 > **Versão do Node**: Use as versões **Node 20** ou **Node 22** (LTS). 
-> Evite o Node 24 (Experimental) pois ele causa erros de resolução de módulos e o erro "Internal Server Error" reportado anteriormente.
+> Evite o Node 24 (Experimental) pois ele causa erros de resolução de módulos.
 
 ```bash
-# 1. Garantir versão correta (se usar nvm)
-nvm install 20 && nvm use 20
+# 1. Entrar na pasta correta
+cd ~/Desktop/comunidade-pp
 
-# 2. Entrar na pasta
-cd ~/Desktop/projeto-comunidade-pp-dev
-
-# 3. Limpeza radical (Caso o erro 500 persista)
+# 2. Limpeza radical (Caso o erro persistir ou mudar de pasta)
 rm -rf .next node_modules package-lock.json
 
-# 4. Instalar dependências (Sempre use legacy-peer-deps neste projeto)
+# 3. Instalar dependências
 npm install --legacy-peer-deps
 
-# 5. Rodar
+# 4. Rodar
 npm run dev
 ```
 
-Abra [http://localhost:3005](http://localhost:3005) (ou a porta indicada no terminal).
+### Soluções de Problemas Comuns
+
+- **Porta em uso**: Se aparecer o erro `EADDRINUSE: :::3005`, rode:
+  `lsof -ti :3005 | xargs kill -9`
+
+- **ERR_EMPTY_RESPONSE ou Tela Branca**: Se o `localhost:3005` não carregar, tente acessar pelo IP direto:
+  👉 [http://127.0.0.1:3005](http://127.0.0.1:3005)
 
 ### Login de teste
 

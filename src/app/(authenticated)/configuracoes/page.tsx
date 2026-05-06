@@ -197,7 +197,7 @@ export default function ConfiguracoesPage() {
                 <input 
                   type="file" 
                   accept="image/*"
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-20"
                   onChange={handleAvatarUpload}
                   disabled={isUploading}
                   title="Trocar avatar"
