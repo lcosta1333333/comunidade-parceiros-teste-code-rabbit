@@ -42,7 +42,7 @@ export default function GlobalError({
         <Button onClick={() => window.location.reload()} variant="outline" className="h-11">
           Recarregar
         </Button>
-        <Button onClick={() => reset()} className="bg-primary text-primary-foreground font-bold h-11 hover:bg-primary/90">
+        <Button onClick={() => reset()} className="bg-primary text-white font-bold h-11 hover:bg-primary/90">
           Tentar novamente
         </Button>
       </div>

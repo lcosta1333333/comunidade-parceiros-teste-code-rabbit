@@ -29,7 +29,7 @@ export default function CourseDetailPage() {
         <p className="text-muted-foreground mb-md">O curso que você está procurando não existe ou não está mais disponível.</p>
         <button 
           onClick={() => router.push('/cursos')} 
-          className="px-xl py-s bg-primary text-primary-foreground rounded-m font-bold hover:bg-primary/90 transition-all"
+          className="px-xl py-s bg-primary text-white rounded-m font-bold hover:bg-primary/90 transition-all"
         >
           Voltar para a lista de cursos
         </button>
@@ -78,7 +78,7 @@ export default function CourseDetailPage() {
               <button 
                 onClick={() => firstLessonId && router.push(`/cursos/${courseId}/aulas/${firstLessonId}`)}
                 disabled={!firstLessonId}
-                className="flex items-center gap-sm px-2xl py-md bg-primary text-primary-foreground font-bold rounded-m hover:bg-primary/90 transition-all shadow-md group"
+                className="flex items-center gap-sm px-2xl py-md bg-primary text-white font-bold rounded-m hover:bg-primary/90 transition-all shadow-md group"
               >
                 <Play className="w-5 h-5 fill-current" />
                 {progressPercentage > 0 ? 'Continuar curso' : 'Começar agora'}

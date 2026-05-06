@@ -111,9 +111,9 @@ export default function AdminCMSPage() {
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={cn(
-                  "px-5 py-2.5 rounded-xl text-12 font-black transition-all whitespace-nowrap flex items-center gap-2 border shadow-sm",
+                  "px-5 py-2.5 rounded-xl text-12 font-bold transition-all whitespace-nowrap flex items-center gap-2 border shadow-sm",
                   activeCategory === cat 
-                    ? "bg-primary text-primary-foreground border-primary shadow-primary/20 scale-105" 
+                    ? "bg-primary text-white border-primary shadow-primary/20 scale-105" 
                     : "bg-background text-muted-foreground border-border/60 hover:border-primary/30 hover:text-primary"
                 )}
               >

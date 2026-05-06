@@ -53,6 +53,8 @@ describe('getHomeViewState', () => {
           max_completions: null, 
           order: 0, 
           status: 'active', 
+          allow_resubmission: false,
+          max_resubmissions: 0,
           created_at: new Date().toISOString() 
         },
         { 
@@ -67,6 +69,8 @@ describe('getHomeViewState', () => {
           max_completions: null, 
           order: 1, 
           status: 'active', 
+          allow_resubmission: false,
+          max_resubmissions: 0,
           created_at: new Date().toISOString() 
         }
       ]

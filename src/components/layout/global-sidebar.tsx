@@ -224,7 +224,7 @@ export function GlobalSidebar() {
                   className={cn(
                     "transition-colors duration-200",
                     isActive 
-                      ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" 
+                      ? "bg-primary text-white hover:bg-primary/90 hover:text-white" 
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                   )}
                   render={

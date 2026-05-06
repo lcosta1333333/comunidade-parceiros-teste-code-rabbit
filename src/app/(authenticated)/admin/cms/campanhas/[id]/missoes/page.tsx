@@ -177,7 +177,7 @@ export default function CampaignMissionsPage() {
               <div className="flex items-center gap-6 shrink-0">
                 <div className="flex flex-col items-end gap-1">
                    <span className="text-11 font-black text-muted-foreground uppercase tracking-widest">Recompensa</span>
-                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-primary-foreground font-black text-14">
+                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-white font-black text-14">
                       <Trophy className="w-3.5 h-3.5" /> {mission.xp_reward} XP
                    </div>
                 </div>

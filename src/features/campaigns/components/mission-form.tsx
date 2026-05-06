@@ -128,20 +128,7 @@ export function MissionForm({ initialData, campaignId, onSubmit, isLoading }: Mi
           </Select>
         </div>
 
-        {/* Limite de Conclusões */}
-        <div className="space-y-2">
-          <Label htmlFor="max_completions">Limite de Conclusões (Opcional)</Label>
-          <Input 
-            id="max_completions" 
-            type="number"
-            {...form.register("max_completions", { 
-              valueAsNumber: true,
-              setValueAs: (v) => v === "" ? null : parseInt(v, 10)
-            })} 
-            placeholder="Ex: 100 (vazio para ilimitado)"
-            className="h-12 bg-white text-foreground border-input focus:ring-primary/10"
-          />
-        </div>
+
       </div>
 
       {/* Descrição */}
@@ -178,22 +165,10 @@ export function MissionForm({ initialData, campaignId, onSubmit, isLoading }: Mi
           </div>
 
           {form.watch("proof_required") && (
-            <div className="space-y-2">
-              <Label>Tipo de Prova</Label>
-              <Select 
-                onValueChange={(value: any) => form.setValue("proof_type", value)} 
-                defaultValue={form.getValues("proof_type") || "text"}
-              >
-                <SelectTrigger className="h-12 bg-white border-input">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="text">Texto / Relato</SelectItem>
-                  <SelectItem value="link">Link Externo</SelectItem>
-                  <SelectItem value="image">Upload de Imagem</SelectItem>
-                  <SelectItem value="any">Qualquer um dos acima</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="space-y-2 flex items-center h-full pt-6">
+              <p className="text-12 text-muted-foreground italic">
+                O usuário poderá escolher se enviar texto, link ou imagem.
+              </p>
             </div>
           )}
         </div>

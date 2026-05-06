@@ -74,11 +74,11 @@ export function CourseCard({ course }: CourseCardProps) {
               "flex items-center justify-between w-full h-10 px-5 rounded-lg font-bold text-13 tracking-tight transition-all active:scale-[0.98]",
               isCompleted 
                 ? "bg-success/10 text-success hover:bg-success/20 border border-success/10" 
-                : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/10"
+                : "bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/10"
             )}
           >
             {isCompleted ? 'Rever curso' : (course.progress_percentage || 0) > 0 ? 'Continuar curso' : 'Iniciar curso'}
-            <ChevronRight className={cn("w-3.5 h-3.5", isCompleted ? "text-success" : "text-primary-foreground")} />
+            <ChevronRight className={cn("w-3.5 h-3.5", isCompleted ? "text-success" : "text-white")} />
           </Link>
         </div>
       </div>

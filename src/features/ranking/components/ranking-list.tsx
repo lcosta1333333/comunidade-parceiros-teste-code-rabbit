@@ -9,9 +9,10 @@ import { useAuth } from "@/providers/auth-provider";
 interface RankingListProps {
   members: RankingMember[];
   isLoading: boolean;
+  pointsLabel?: string;
 }
 
-export function RankingList({ members, isLoading }: RankingListProps) {
+export function RankingList({ members, isLoading, pointsLabel = "TOTAL XP" }: RankingListProps) {
   const { openProfile } = useProfileModal();
   const { user } = useAuth();
 
@@ -98,7 +99,7 @@ export function RankingList({ members, isLoading }: RankingListProps) {
                     <img src={member.avatarUrl} alt={member.name} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-sm font-bold text-muted-foreground bg-primary/5">
-                      {member.name.substring(0, 2)}
+                      {(member.name || "Anônimo").substring(0, 2).toUpperCase()}
                     </div>
                   )}
                 </div>
@@ -125,7 +126,7 @@ export function RankingList({ members, isLoading }: RankingListProps) {
               <span className="text-20 font-bold text-foreground tabular-nums leading-none tracking-tighter">
                 {member.points.toLocaleString()}
               </span>
-              <span className="text-10 font-bold tracking-widest text-muted-foreground/40">TOTAL XP</span>
+              <span className="text-10 font-bold tracking-widest text-muted-foreground/40">{pointsLabel}</span>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:translate-x-1 transition-transform" />
           </div>

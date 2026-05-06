@@ -51,7 +51,7 @@ export function FollowButton({ currentUserId, targetUserId }: FollowButtonProps)
         outline-none focus-visible:ring-md ring-ring disabled:opacity-50 disabled:cursor-not-allowed
         ${isFollowing
           ? "bg-muted border-border/60 text-foreground hover:bg-destructive/10 hover:border-destructive/40 hover:text-destructive"
-          : "bg-primary border-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+          : "bg-primary border-primary text-white hover:bg-primary/90 shadow-sm"
         }
       `}
     >

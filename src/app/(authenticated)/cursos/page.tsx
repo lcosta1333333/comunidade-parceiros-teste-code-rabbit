@@ -157,7 +157,7 @@ export default function CoursesPage() {
                     <span className="text-12 font-bold text-muted-foreground">+{(path.courses?.length || 0)} cursos incluídos</span>
                   </div>
                 </div>
-                <div className="w-full md:w-32 flex flex-col items-center justify-center bg-primary text-primary-foreground rounded-lg p-4 group-hover:bg-primary/90 transition-colors">
+                <div className="w-full md:w-32 flex flex-col items-center justify-center bg-primary text-white rounded-lg p-4 group-hover:bg-primary/90 transition-colors">
                   <GraduationCap className="w-8 h-8 mb-2" />
                   <span className="text-[10px] font-bold text-center leading-tight">Começar Desafio</span>
                 </div>
@@ -183,7 +183,7 @@ export default function CoursesPage() {
                 className={cn(
                   "px-4 py-2 rounded-lg text-12 font-bold whitespace-nowrap transition-all",
                   activeCategory === cat
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/10"
+                    ? "bg-primary text-white shadow-md shadow-primary/10"
                     : "bg-muted text-muted-foreground hover:bg-muted/80"
                 )}
               >

@@ -413,7 +413,7 @@ export function PostComposer({
                 type="button"
                 disabled={!isValid || isPublishing}
                 onClick={handlePublish}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 h-11 rounded-lg shadow-lg active:scale-[0.98] transition-all min-w-[140px]"
+                className="bg-primary hover:bg-primary/90 text-white font-bold px-8 h-11 rounded-lg shadow-lg active:scale-[0.98] transition-all min-w-[140px]"
              >
                 {isPublishing ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

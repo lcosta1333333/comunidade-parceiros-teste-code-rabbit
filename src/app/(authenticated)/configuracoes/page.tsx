@@ -268,7 +268,7 @@ export default function ConfiguracoesPage() {
             <Button
               onClick={handleSave}
               disabled={isSaving || !hasChanges || !name.trim()}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-bold h-11 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
             >
               {isSaving ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -366,7 +366,7 @@ function PasswordChangeSection() {
       <Button
         onClick={handlePasswordChange}
         disabled={!isValid || isSaving}
-        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
+        className="w-full bg-primary hover:bg-primary/90 text-white font-bold h-11 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
       >
         {isSaving ? (
           <Loader2 className="w-4 h-4 animate-spin mr-2" />

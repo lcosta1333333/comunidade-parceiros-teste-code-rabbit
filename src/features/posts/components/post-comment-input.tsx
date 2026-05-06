@@ -112,7 +112,7 @@ export function PostCommentInput({ postId, parentId, onSuccess, autoFocus }: Pos
             disabled={!canSubmit}
             className={cn(
               "h-8 px-4 rounded-lg font-bold text-13 tracking-tight transition-all",
-              canSubmit ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-105 active:scale-95" : "bg-transparent text-muted-foreground/30"
+              canSubmit ? "bg-primary text-white shadow-lg shadow-primary/20 hover:scale-105 active:scale-95" : "bg-transparent text-muted-foreground/30"
             )}
           >
             Postar

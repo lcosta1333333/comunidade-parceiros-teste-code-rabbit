@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, MessageSquare, Heart, CheckCircle2 } from "lucide-react";
+import { Bell, MessageSquare, Heart, CheckCircle2, XCircle, Trophy, Users, Rocket, TrendingUp } from "lucide-react";
 import { useNotifications, Notification } from "../hooks/use-notifications";
 import { useAuth } from "@/providers/auth-provider";
 import { useRouter } from "next/navigation";
@@ -34,6 +34,13 @@ export function NotificationBell({ isCollapsed }: { isCollapsed?: boolean }) {
       case 'reply': return <MessageSquare className="w-4 h-4 text-purple-500" />;
       case 'like': return <Heart className="w-4 h-4 text-red-500 fill-red-500" />;
       case 'post_fixed': return <CheckCircle2 className="w-4 h-4 text-emerald-500" />;
+      case 'post_liked': return <Heart className="w-4 h-4 text-red-500 fill-red-500" />;
+      case 'post_commented': return <MessageSquare className="w-4 h-4 text-blue-500" />;
+      case 'mission_approved': return <Trophy className="w-4 h-4 text-green-500" />;
+      case 'mission_rejected': return <XCircle className="w-4 h-4 text-red-500" />;
+      case 'new_follower': return <Users className="w-4 h-4 text-purple-500" />;
+      case 'new_campaign': return <Rocket className="w-4 h-4 text-orange-500" />;
+      case 'rank_up': return <TrendingUp className="w-4 h-4 text-yellow-500" />;
       default: return <Bell className="w-4 h-4 text-muted-foreground" />;
     }
   };
@@ -44,6 +51,9 @@ export function NotificationBell({ isCollapsed }: { isCollapsed?: boolean }) {
       case 'reply': return "respondeu ao seu comentário";
       case 'like': return "curtiu sua publicação";
       case 'post_fixed': return "fixou seu post";
+      case 'post_liked': return "curtiu seu post";
+      case 'post_commented': return "comentou no seu post";
+      case 'new_follower': return "começou a seguir você";
       default: return "enviou uma notificação";
     }
   };
@@ -98,24 +108,43 @@ export function NotificationBell({ isCollapsed }: { isCollapsed?: boolean }) {
                 )}
               >
                 <div className="relative shrink-0">
-                  <Avatar className="w-9 h-9 border border-border/40">
-                    {n.actor?.avatar_url ? (
-                      <AvatarImage src={n.actor.avatar_url} />
-                    ) : (
-                      <AvatarFallback className="text-10 font-bold bg-muted">
-                        {n.actor?.name?.substring(0, 2).toUpperCase() || "UN"}
-                      </AvatarFallback>
-                    )}
-                  </Avatar>
-                  <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-sm border border-border/10">
-                    {getIcon(n.type)}
-                  </div>
+                  {(['mission_approved', 'mission_rejected', 'new_campaign', 'rank_up'].includes(n.type)) ? (
+                    <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center border border-border/40">
+                      {getIcon(n.type)}
+                    </div>
+                  ) : (
+                    <Avatar className="w-9 h-9 border border-border/40">
+                      {n.actor?.avatar_url ? (
+                        <AvatarImage src={n.actor.avatar_url} />
+                      ) : (
+                        <AvatarFallback className="text-10 font-bold bg-muted">
+                          {n.actor?.name?.substring(0, 2).toUpperCase() || "UN"}
+                        </AvatarFallback>
+                      )}
+                    </Avatar>
+                  )}
+                  {!(['mission_approved', 'mission_rejected', 'new_campaign', 'rank_up'].includes(n.type)) && (
+                    <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-sm border border-border/10">
+                      {getIcon(n.type)}
+                    </div>
+                  )}
                 </div>
-                
+
                 <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                  <p className="text-13 font-medium text-foreground leading-snug break-words">
-                    <span className="font-bold">{n.actor?.name || "Alguém"}</span> {getLabel(n)}
-                  </p>
+                  {(['mission_approved', 'mission_rejected', 'new_campaign', 'rank_up'].includes(n.type)) ? (
+                    <>
+                      <p className="text-13 font-bold text-foreground leading-snug break-words">
+                        {n.title}
+                      </p>
+                      <p className="text-12 text-muted-foreground leading-snug break-words">
+                        {n.message}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-13 font-medium text-foreground leading-snug break-words">
+                      <span className="font-bold">{n.actor?.name || "Alguém"}</span> {getLabel(n)}
+                    </p>
+                  )}
                   <span className="text-11 text-muted-foreground/60 font-medium">
                     {formatTimeAgo(n.created_at)}
                   </span>

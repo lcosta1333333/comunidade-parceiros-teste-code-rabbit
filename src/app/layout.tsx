@@ -21,8 +21,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR">
-      <body className={`${poppins.variable} font-sans antialiased min-h-screen bg-background overflow-x-hidden`}>
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body 
+        className={`${poppins.variable} font-sans antialiased min-h-screen bg-background overflow-x-hidden`}
+      >
         <ReactQueryProvider>
           <AuthProvider>
             <div id="app-root">

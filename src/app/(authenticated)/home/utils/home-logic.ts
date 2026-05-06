@@ -52,10 +52,14 @@ export interface HomeJourneyConfig {
 /**
  * Novo formato vindo da campaignsApi
  */
-import { Campaign, Mission } from "@/features/campaigns/types";
+import { Campaign, Mission, MissionSubmission } from "@/features/campaigns/types";
 
 export type ActiveCampaign = Campaign & {
-  missions: Mission[];
+  missions: (Mission & {
+    completed?: boolean;
+    latest_submission?: MissionSubmission | null;
+    submissions_count?: number;
+  })[];
 };
 
 export interface UserLevel {

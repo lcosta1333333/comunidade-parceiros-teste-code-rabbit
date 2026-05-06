@@ -102,7 +102,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-s px-xl py-md bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-all outline-none focus-visible:ring-md ring-ring shadow-sm flex items-center justify-center data-[state=loading]:cursor-wait"
+            className="w-full mt-s px-xl py-md bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-all outline-none focus-visible:ring-md ring-ring shadow-sm flex items-center justify-center data-[state=loading]:cursor-wait"
           >
             {loading ? "Entrando..." : "Entrar"}
           </button>

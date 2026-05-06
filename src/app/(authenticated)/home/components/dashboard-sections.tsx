@@ -178,7 +178,7 @@ export function ContinueLearningSection({
           
           <Link href={courseId ? `/cursos/${courseId}` : "#"} className="block mt-4">
             <Button 
-              className="w-full h-12 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold transition-all"
+              className="w-full h-12 gap-2 bg-primary hover:bg-primary/90 text-white font-bold transition-all"
               size="lg"
               disabled={!courseId}
             >
@@ -296,7 +296,7 @@ export function JourneyCard({
         <div className="relative z-10 pt-2">
           <Button 
             onClick={handleAction}
-            className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-black tracking-tight text-14 shadow-lg shadow-primary/20 transition-all active:scale-[0.98] rounded-xl hover:translate-y-[-1px]"
+            className="w-full h-12 bg-primary hover:bg-primary/90 !text-white font-bold tracking-tight text-14 shadow-lg shadow-primary/20 transition-all active:scale-[0.98] rounded-xl hover:translate-y-[-1px]"
           >
             {config?.cta_label || buttonText}
             <ArrowRight className="w-4 h-4 ml-2" />

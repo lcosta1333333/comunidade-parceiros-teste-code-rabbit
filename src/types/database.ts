@@ -3,9 +3,6 @@
  * 
  * Tipagem das tabelas do banco Supabase.
  * FONTE DA VERDADE — reflete o schema real usado nas queries da aplicação.
- * 
- * Tabelas mapeadas: profiles, posts, comments, likes, follows,
- * courses, modules, lessons, user_progress, user_stats
  */
 
 import { Nullable } from './common';
@@ -19,14 +16,23 @@ export interface Database {
           id: string;                      // FK → auth.users.id
           name: string;
           avatar_url: Nullable<string>;
-          is_admin: boolean;               // Novo: flag de administrador
+          is_admin: boolean;
           created_at: string;
+          xp: number;
         };
         Insert: {
           id: string;
           name: string;
           avatar_url?: Nullable<string>;
           is_admin?: boolean;
+          xp?: number;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          avatar_url?: Nullable<string>;
+          is_admin?: boolean;
+          xp?: number;
         };
       };
 
@@ -34,8 +40,8 @@ export interface Database {
       posts: {
         Row: {
           id: string;
-          author_id: string;               // FK → profiles.id
-          author_name: Nullable<string>;    // Denormalized fallback
+          author_id: string;
+          author_name: Nullable<string>;
           title: string;
           subtitle: Nullable<string>;
           body: string;
@@ -53,9 +59,9 @@ export interface Database {
       comments: {
         Row: {
           id: string;
-          post_id: string;                 // FK → posts.id
-          author_id: string;               // FK → profiles.id
-          author_name: Nullable<string>;   // Denormalized fallback
+          post_id: string;
+          author_id: string;
+          author_name: Nullable<string>;
           body: string;
           created_at: string;
         };
@@ -70,8 +76,8 @@ export interface Database {
       likes: {
         Row: {
           id: string;
-          post_id: string;                 // FK → posts.id
-          user_id: string;                 // FK → profiles.id
+          post_id: string;
+          user_id: string;
         };
         Insert: {
           post_id: string;
@@ -83,8 +89,8 @@ export interface Database {
       follows: {
         Row: {
           id: string;
-          follower_id: string;             // FK → profiles.id
-          following_id: string;            // FK → profiles.id
+          follower_id: string;
+          following_id: string;
           created_at: string;
         };
         Insert: {
@@ -99,13 +105,29 @@ export interface Database {
           id: string;
           title: string;
           description: Nullable<string>;
-          is_published: boolean;
+          thumbnail_url: Nullable<string>;
           created_at: string;
+          category_id: Nullable<string>;
         };
         Insert: {
           title: string;
           description?: string;
-          is_published?: boolean;
+          thumbnail_url?: string;
+          category_id?: string;
+        };
+      };
+
+      // === CURSOS: Categorias ===
+      course_categories: {
+        Row: {
+          id: string;
+          name: string;
+          slug: string;
+          created_at: string;
+        };
+        Insert: {
+          name: string;
+          slug: string;
         };
       };
 
@@ -113,14 +135,15 @@ export interface Database {
       modules: {
         Row: {
           id: string;
-          course_id: string;               // FK → courses.id
+          course_id: string;
           title: string;
-          order: number;
+          order_index: number;
+          created_at: string;
         };
         Insert: {
           course_id: string;
           title: string;
-          order: number;
+          order_index: number;
         };
       };
 
@@ -128,85 +151,54 @@ export interface Database {
       lessons: {
         Row: {
           id: string;
-          module_id: string;               // FK → modules.id
+          module_id: string;
           title: string;
-          content: Nullable<string>;
-          video_url: Nullable<string>;     // Adicionado
-          order: number;
+          content_url: Nullable<string>;
+          body: Nullable<string>;
+          order_index: number;
+          duration_minutes: Nullable<number>;
+          created_at: string;
         };
         Insert: {
           module_id: string;
           title: string;
-          content?: string;
-          video_url?: string;
-          order: number;
+          content_url?: string;
+          body?: string;
+          order_index: number;
+          duration_minutes?: number;
         };
       };
 
-      // === CURSOS: Materiais de Apoio ===
-      lesson_materials: {
-        Row: {
-          id: string;
-          lesson_id: string;               // FK → lessons.id
-          type: 'file' | 'link';
-          title: string;
-          url: string;
-          created_at: string;
-        };
-        Insert: {
-          lesson_id: string;
-          type: 'file' | 'link';
-          title: string;
-          url: string;
-        };
-      };
-
-      // === CURSOS: Progresso do Usuário ===
+      // === PROGRESSO: Aulas Concluídas ===
       user_progress: {
         Row: {
           id: string;
-          user_id: string;                 // FK → auth.users.id
-          lesson_id: string;               // FK → lessons.id
-          completed: boolean;
+          user_id: string;
+          lesson_id: string;
           completed_at: string;
         };
         Insert: {
           user_id: string;
           lesson_id: string;
-          completed?: boolean;
         };
       };
 
-      // === GAMIFICAÇÃO: Estatísticas do Usuário ===
+      // === GAMIFICAÇÃO: Stats ===
       user_stats: {
         Row: {
-          user_id: string;                 // FK → profiles.id
-          weekly_points: number;
-          monthly_points: number;
+          user_id: string;
           total_points: number;
-        };
-      };
-
-      // === MODERAÇÃO: Denúncias ===
-      reports: {
-        Row: {
-          id: string;
-          reporter_id: string;             // FK → profiles.id
-          target_type: 'post' | 'comment';
-          target_id: string;               // UUID do post ou comentário
-          reason: string;
-          status: 'pending' | 'resolved' | 'ignored';
-          created_at: string;
+          level: number;
+          last_active_at: string;
         };
         Insert: {
-          reporter_id: string;
-          target_type: 'post' | 'comment';
-          target_id: string;
-          reason: string;
+          user_id: string;
+          total_points?: number;
+          level?: number;
         };
       };
 
-      // === CAMPANHAS: Campanhas ===
+      // === GAMIFICAÇÃO: Campanhas ===
       campaigns: {
         Row: {
           id: string;
@@ -221,132 +213,211 @@ export interface Database {
           created_at: string;
         };
         Insert: {
-          id?: string;
           name: string;
-          description?: Nullable<string>;
+          description?: string;
           start_date: string;
           end_date: string;
           status?: 'draft' | 'active' | 'finished';
-          rules_text?: Nullable<string>;
-          banner_url?: Nullable<string>;
+          rules_text?: string;
+          banner_url?: string;
           show_ranking?: boolean;
         };
         Update: {
-          id?: string;
+          status?: 'draft' | 'active' | 'finished';
           name?: string;
-          description?: Nullable<string>;
+          description?: string;
           start_date?: string;
           end_date?: string;
-          status?: 'draft' | 'active' | 'finished';
-          rules_text?: Nullable<string>;
-          banner_url?: Nullable<string>;
+          rules_text?: string;
+          banner_url?: string;
           show_ranking?: boolean;
         };
       };
 
-      // === CAMPANHAS: Missões ===
+      // === GAMIFICAÇÃO: Missões ===
       campaign_missions: {
         Row: {
           id: string;
-          campaign_id: string;            // FK → campaigns.id
+          campaign_id: string;
           title: string;
-          description: Nullable<string>;
+          description: string;
           xp_reward: number;
+          proof_type: Nullable<'image' | 'text' | 'link' | 'any'>;
+          status: 'active' | 'inactive';
+          order: number;
           validation_type: 'manual' | 'auto';
           proof_required: boolean;
-          proof_type: Nullable<'image' | 'text' | 'link' | 'any'>;
+          allow_resubmission: boolean;
+          max_resubmissions: number;
           max_completions: Nullable<number>;
-          order: number;
-          status: 'active' | 'inactive';
           created_at: string;
         };
         Insert: {
-          id?: string;
           campaign_id: string;
           title: string;
-          description?: Nullable<string>;
-          xp_reward?: number;
+          description: string;
+          xp_reward: number;
+          proof_type?: Nullable<'image' | 'text' | 'link' | 'any'>;
+          status?: 'active' | 'inactive';
+          order?: number;
           validation_type?: 'manual' | 'auto';
           proof_required?: boolean;
-          proof_type?: Nullable<'image' | 'text' | 'link' | 'any'>;
+          allow_resubmission?: boolean;
+          max_resubmissions?: number;
           max_completions?: Nullable<number>;
-          order?: number;
-          status?: 'active' | 'inactive';
-        };
-        Update: {
-          id?: string;
-          campaign_id?: string;
-          title?: string;
-          description?: Nullable<string>;
-          xp_reward?: number;
-          validation_type?: 'manual' | 'auto';
-          proof_required?: boolean;
-          proof_type?: Nullable<'image' | 'text' | 'link' | 'any'>;
-          max_completions?: Nullable<number>;
-          order?: number;
-          status?: 'active' | 'inactive';
         };
       };
 
-      // === COMUNICADOS: Mini CMS ===
+      // === GAMIFICAÇÃO: Submissões de Prova ===
+      user_mission_submissions: {
+        Row: {
+          id: string;
+          user_id: string;
+          mission_id: string;
+          proof_data: any; // JSONB { text?, url?, image_url? }
+          status: 'pending' | 'approved' | 'rejected';
+          reviewed_by: Nullable<string>;
+          reviewed_at: Nullable<string>;
+          rejection_reason: Nullable<string>;
+          submitted_at: string;
+        };
+        Insert: {
+          user_id: string;
+          mission_id: string;
+          proof_data: any;
+          status?: 'pending' | 'approved' | 'rejected';
+        };
+      };
+
+      // === GAMIFICAÇÃO: XP da Campanha ===
+      user_campaign_xp: {
+        Row: {
+          user_id: string;
+          campaign_id: string;
+          xp: number;
+          last_updated: string;
+        };
+        Insert: {
+          user_id: string;
+          campaign_id: string;
+          xp?: number;
+        };
+      };
+
+      // === ADMIN: Audit Log ===
+      admin_audit_log: {
+        Row: {
+          id: string;
+          performed_by: string;
+          action: string;
+          target_type: string;
+          target_id: Nullable<string>;
+          meta: any;
+          created_at: string;
+        };
+        Insert: {
+          performed_by: string;
+          action: string;
+          target_type: string;
+          target_id?: string;
+          meta?: any;
+        };
+      };
+
+      // === COMUNIDADE: Anúncios ===
       announcements: {
         Row: {
           id: string;
           title: string;
-          content: Nullable<string>;
-          type: string;
-          variant: string;
-          icon: Nullable<string>;
-          cta_label: Nullable<string>;
-          cta_link: Nullable<string>;
-          is_dismissible: boolean;
-          priority: number;
-          target_role: string;
-          start_at: string;
-          end_at: Nullable<string>;
+          content: string;
+          type: 'info' | 'warning' | 'promotion' | 'award';
+          link_url: Nullable<string>;
+          is_active: boolean;
+          created_at: string;
+          expires_at: Nullable<string>;
+        };
+        Insert: {
+          title: string;
+          content: string;
+          type: 'info' | 'warning' | 'promotion' | 'award';
+          link_url?: string;
+          expires_at?: string;
+        };
+      };
+
+      // === NOTIFICAÇÕES: Sistema Tempo Real ===
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          actor_id: Nullable<string>;
+          type:
+            | 'mission_approved'
+            | 'mission_rejected'
+            | 'post_liked'
+            | 'post_commented'
+            | 'new_follower'
+            | 'new_campaign'
+            | 'rank_up'
+            | 'comment'
+            | 'reply'
+            | 'mention'
+            | 'like'
+            | 'post_fixed';
+          target_id: Nullable<string>;
+          title: string;
+          message: string;
+          link: Nullable<string>;
+          is_read: boolean;
           created_at: string;
         };
         Insert: {
           id?: string;
+          user_id: string;
+          actor_id?: Nullable<string>;
+          type:
+            | 'mission_approved'
+            | 'mission_rejected'
+            | 'post_liked'
+            | 'post_commented'
+            | 'new_follower'
+            | 'new_campaign'
+            | 'rank_up'
+            | 'comment'
+            | 'reply'
+            | 'mention'
+            | 'like'
+            | 'post_fixed';
+          target_id?: Nullable<string>;
           title: string;
-          content?: Nullable<string>;
-          type?: string;
-          variant?: string;
-          icon?: Nullable<string>;
-          cta_label?: Nullable<string>;
-          cta_link?: Nullable<string>;
-          is_dismissible?: boolean;
-          priority?: number;
-          target_role?: string;
-          start_at?: string;
-          end_at?: Nullable<string>;
+          message: string;
+          link?: Nullable<string>;
+          is_read?: boolean;
+          created_at?: string;
         };
         Update: {
           id?: string;
+          user_id?: string;
+          actor_id?: Nullable<string>;
+          type?:
+            | 'mission_approved'
+            | 'mission_rejected'
+            | 'post_liked'
+            | 'post_commented'
+            | 'new_follower'
+            | 'new_campaign'
+            | 'rank_up'
+            | 'comment'
+            | 'reply'
+            | 'mention'
+            | 'like'
+            | 'post_fixed';
+          target_id?: Nullable<string>;
           title?: string;
-          content?: Nullable<string>;
-          type?: string;
-          variant?: string;
-          icon?: Nullable<string>;
-          cta_label?: Nullable<string>;
-          cta_link?: Nullable<string>;
-          is_dismissible?: boolean;
-          priority?: number;
-          target_role?: string;
-          start_at?: string;
-          end_at?: Nullable<string>;
-        };
-      };
-    };
-    Views: {
-      vw_courses_with_lesson_count: {
-        Row: {
-          id: string;
-          title: string;
-          description: Nullable<string>;
-          is_published: boolean;
-          created_at: string;
-          total_lessons: number;
+          message?: string;
+          link?: Nullable<string>;
+          is_read?: boolean;
+          created_at?: string;
         };
       };
     };

@@ -123,7 +123,7 @@ export default function AdminCoursesPage() {
         
         <Button 
           onClick={handleNew}
-          className="flex items-center gap-xs px-xl py-s bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 transition-all shadow-md active:scale-95"
+          className="flex items-center gap-xs px-xl py-s bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all shadow-md active:scale-95"
         >
           <Plus className="w-5 h-5" />
           Novo Curso

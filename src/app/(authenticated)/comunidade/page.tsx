@@ -326,7 +326,7 @@ function ComunidadeContent() {
               <div className="flex-1 min-w-0 bg-muted/30 rounded-lg px-4 sm:px-5 py-2.5 text-13 sm:text-14 font-medium text-muted-foreground group-hover:bg-muted/50 transition-colors truncate">
                 No que você está pensando agora?
               </div>
-              <Button size="sm" className="hidden sm:inline-flex rounded-lg px-6 font-bold tracking-tight text-13 h-10 shadow-lg shadow-primary/10 text-primary-foreground shrink-0">Publicar</Button>
+              <Button size="sm" className="hidden sm:inline-flex rounded-lg px-6 font-bold tracking-tight text-13 h-10 shadow-lg shadow-primary/10 text-white shrink-0">Publicar</Button>
             </div>
 
             {/* Top Contributors (Mobile Only) */}
@@ -407,7 +407,7 @@ function ComunidadeContent() {
                   <p className="text-14 font-medium text-muted-foreground max-w-xs mx-auto mb-8">
                     Seja a primeira voz! Compartilhe um insight ou tire uma dúvida agora.
                   </p>
-                  <Button onClick={handleNewPost} className="font-bold tracking-tight px-8 rounded-lg h-12 shadow-lg shadow-primary/10 text-primary-foreground">Iniciar conversa</Button>
+                  <Button onClick={handleNewPost} className="font-bold tracking-tight px-8 rounded-lg h-12 shadow-lg shadow-primary/10 text-white">Iniciar conversa</Button>
                 </div>
               )}
             </div>
@@ -440,7 +440,7 @@ function ComunidadeContent() {
         {/* Mobile FAB */}
         <button
           onClick={handleNewPost}
-          className="md:hidden fixed bottom-6 right-6 z-30 flex items-center gap-3 px-6 py-4 bg-primary text-primary-foreground font-bold tracking-tight text-12 rounded-xl shadow-2xl hover:bg-primary/90 active:scale-95 transition-all shadow-primary/20"
+          className="md:hidden fixed bottom-6 right-6 z-30 flex items-center gap-3 px-6 py-4 bg-primary text-white font-bold tracking-tight text-12 rounded-xl shadow-2xl hover:bg-primary/90 active:scale-95 transition-all shadow-primary/20"
           aria-label="Nova publicação"
         >
           <Plus className="w-5 h-5" />
