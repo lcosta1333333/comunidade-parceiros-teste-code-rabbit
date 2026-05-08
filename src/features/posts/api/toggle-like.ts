@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase/client";
 
 export const toggleLike = async (postId: string, userId: string) => {
+  if (typeof window !== 'undefined') alert("🚀 DEBUG CURTIDA ATIVADO! Versão 2.0");
   console.log("🚀 [DEBUG CURTIDA] Iniciando toggleLike para post:", postId);
   
   // 1. Get post author to notify
