@@ -222,19 +222,19 @@ export function GlobalSidebar() {
                   isActive={isActive}
                   tooltip={item.label}
                   onClick={handleMobileClose}
+                  asChild
                   className={cn(
                     "transition-colors duration-200",
                     isActive 
                       ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" 
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                   )}
-                  render={
-                    <Link href={item.href} className="flex items-center w-full">
-                      <ItemIcon className="h-5 w-5 shrink-0" />
-                      <span className="font-bold text-13 tracking-tight group-data-[collapsible=icon]:hidden">{item.label}</span>
-                    </Link>
-                  }
-                />
+                >
+                  <Link href={item.href} className="flex items-center w-full">
+                    <ItemIcon className="h-5 w-5 shrink-0" />
+                    <span className="font-bold text-13 tracking-tight group-data-[collapsible=icon]:hidden">{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             );
           })}
@@ -262,22 +262,22 @@ export function GlobalSidebar() {
                         isActive={isActive}
                         tooltip={item.label}
                         onClick={handleMobileClose}
+                        asChild
                         className={cn(
                           "h-9 rounded-md transition-all duration-200",
                           isActive 
                             ? "bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary font-semibold" 
                             : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                         )}
-                        render={
-                          <Link href={item.href} className="flex items-center gap-3 w-full h-full">
-                            {(() => {
-                              const ItemIcon = item.icon ?? Settings;
-                              return <ItemIcon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground/60")} />;
-                            })()}
-                            <span className="text-13 group-data-[collapsible=icon]:hidden">{item.label}</span>
-                          </Link>
-                        }
-                      />
+                      >
+                        <Link href={item.href} className="flex items-center gap-3 w-full h-full">
+                          {(() => {
+                            const ItemIcon = item.icon ?? Settings;
+                            return <ItemIcon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground/60")} />;
+                          })()}
+                          <span className="text-13 group-data-[collapsible=icon]:hidden">{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
                     </SidebarMenuItem>
                   </SidebarMenu>
                 );
@@ -291,23 +291,23 @@ export function GlobalSidebar() {
                   className="group/collapsible"
                 >
                   <SidebarGroup className="p-0">
-                    <CollapsibleTrigger asChild>
-                      <button className={cn(
-                        "px-2 h-8 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all group flex items-center justify-between w-full text-left outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                    <CollapsibleTrigger
+                      className={cn(
+                        "px-2 h-8 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all group flex items-center justify-between w-full text-left outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-md",
                         "group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:-mt-8",
                         isCollapsed && "justify-center px-0 h-10 w-10 mx-auto rounded-lg opacity-100 mt-0"
-                      )}>
-                        <div className={cn("flex items-center justify-center w-full", !isCollapsed && "hidden")}>
-                          {(() => {
-                            const GroupIcon = group.items[0]?.icon || Settings;
-                            return <GroupIcon className="h-4 w-4" />;
-                          })()}
-                        </div>
-                        <div className={cn("flex items-center justify-between w-full", isCollapsed && "hidden")}>
-                          <span className="truncate mr-2">{group.title}</span>
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 opacity-50" />
-                        </div>
-                      </button>
+                      )}
+                    >
+                      <div className={cn("flex items-center justify-center w-full", !isCollapsed && "hidden")}>
+                        {(() => {
+                          const GroupIcon = group.items[0]?.icon || Settings;
+                          return <GroupIcon className="h-4 w-4" />;
+                        })()}
+                      </div>
+                      <div className={cn("flex items-center justify-between w-full", isCollapsed && "hidden")}>
+                        <span className="truncate mr-2">{group.title}</span>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 opacity-50" />
+                      </div>
                     </CollapsibleTrigger>
                     <CollapsibleContent className="animate-in fade-in slide-in-from-top-1">
                       <SidebarGroupContent>
@@ -320,29 +320,29 @@ export function GlobalSidebar() {
                                   isActive={isActive}
                                   tooltip={item.label}
                                   onClick={handleMobileClose}
+                                  asChild
                                   className={cn(
                                     "h-9 rounded-md transition-all duration-200",
                                     isActive 
                                       ? "bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary font-semibold" 
                                       : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                                   )}
-                                  render={
-                                    <Link href={item.href} className="flex items-center gap-3 w-full h-full">
-                                      {(() => {
-                                        const ItemIcon = item.icon || Settings;
-                                        return <ItemIcon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground/60")} />;
-                                      })()}
-                                      <span className="text-13 group-data-[collapsible=icon]:hidden">{item.label}</span>
-                                      {item.showBadge && pendingCount ? (
-                                        <span className="ml-auto min-w-[18px] h-4 flex items-center justify-center bg-red-500 text-white text-[9px] font-bold rounded-full px-1 shadow-sm group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:-top-1 group-data-[collapsible=icon]:-right-1">
-                                          {pendingCount > 9 ? "9+" : pendingCount}
-                                        </span>
-                                      ) : item.showBadge && (
-                                        <div className="ml-auto w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)] group-data-[collapsible=icon]:hidden" />
-                                      )}
-                                    </Link>
-                                  }
-                                />
+                                >
+                                  <Link href={item.href} className="flex items-center gap-3 w-full h-full">
+                                    {(() => {
+                                      const ItemIcon = item.icon || Settings;
+                                      return <ItemIcon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground/60")} />;
+                                    })()}
+                                    <span className="text-13 group-data-[collapsible=icon]:hidden">{item.label}</span>
+                                    {item.showBadge && pendingCount ? (
+                                      <span className="ml-auto min-w-[18px] h-4 flex items-center justify-center bg-red-500 text-white text-[9px] font-bold rounded-full px-1 shadow-sm group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:-top-1 group-data-[collapsible=icon]:-right-1">
+                                        {pendingCount > 9 ? "9+" : pendingCount}
+                                      </span>
+                                    ) : item.showBadge && (
+                                      <div className="ml-auto w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)] group-data-[collapsible=icon]:hidden" />
+                                    )}
+                                  </Link>
+                                </SidebarMenuButton>
                               </SidebarMenuItem>
                             );
                           })}
