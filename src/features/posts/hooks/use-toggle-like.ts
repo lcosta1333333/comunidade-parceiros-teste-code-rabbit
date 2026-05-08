@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toggleLike } from "../api/toggle-like";
+import { toggleLike } from "../api/toggle-like-v2";
 import { useAuth } from "@/providers/auth-provider";
 import { toast } from "sonner";
 

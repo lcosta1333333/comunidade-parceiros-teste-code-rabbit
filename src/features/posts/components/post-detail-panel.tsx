@@ -25,7 +25,7 @@ import { toast } from "sonner";
 import { PostDetail } from "../types";
 import { usePostDetail } from "../hooks/use-post-detail";
 import { useAuth } from "@/providers/auth-provider";
-import { toggleLike } from "../api/toggle-like";
+import { toggleLike } from "../api/toggle-like-v2";
 import { deletePost } from "../api/delete-post";
 import { PostDetailBody } from "./post-detail-body";
 import { PostCommentItem } from "./post-comment-item";
