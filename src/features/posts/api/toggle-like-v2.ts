@@ -1,9 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 
 export const toggleLike = async (postId: string, userId: string) => {
-  if (typeof window !== 'undefined') alert("🚀 DEBUG CURTIDA ATIVADO! Versão 2.0");
-  console.log("🚀 [DEBUG CURTIDA] Iniciando toggleLike para post:", postId);
-  
   // 1. Get post author to notify
   const { data: post } = await supabase
     .from('posts')
@@ -18,8 +15,6 @@ export const toggleLike = async (postId: string, userId: string) => {
     .eq('post_id', postId)
     .eq('user_id', userId)
     .maybeSingle();
-
-  console.log("📊 [DEBUG CURTIDA] Resultado da busca:", { existingLike });
 
   if (existingLike) {
     // 3. Unlike
@@ -37,7 +32,7 @@ export const toggleLike = async (postId: string, userId: string) => {
       .eq('type', 'like')
       .eq('user_id', post?.author_id)
       .eq('actor_id', userId)
-      .eq('link', `/feed?post=${postId}`);
+      .eq('link', `/comunidade?openPostId=${postId}`);
 
     return { liked: false };
   } else {
@@ -59,7 +54,7 @@ export const toggleLike = async (postId: string, userId: string) => {
           user_id: post.author_id,
           actor_id: userId,
           type: 'like',
-          link: `/feed?post=${postId}`,
+          link: `/comunidade?openPostId=${postId}`,
           content: { post_id: postId }
         });
     }
