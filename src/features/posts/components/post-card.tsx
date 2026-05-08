@@ -5,6 +5,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { PostSummary } from "../types";
 import { cn } from "@/lib/utils";
 import { toggleLike } from "../api/toggle-like";
+import { useToggleLike } from "../hooks/use-toggle-like";
 import { MessageSquare, ArrowRight, Heart, MoreVertical, Flag, Trash2, Play } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { VideoPlayer } from "@/features/courses/components/VideoPlayer";
@@ -94,37 +95,12 @@ export function PostCard({ post, onClick, className }: PostCardProps) {
     }
   };
 
-  const likeMutation = useMutation({
-    mutationFn: () => {
-      if (!user?.id) throw new Error("User not authenticated");
-      return toggleLike(post.id, user.id);
-    },
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ['posts'] });
-      const previousPosts = queryClient.getQueryData<PostSummary[]>(['posts']);
-      
-      queryClient.setQueryData(['posts'], (old: PostSummary[] | undefined) => {
-        return old?.map(p => p.id === post.id ? {
-          ...p,
-          isLiked: !p.isLiked,
-          likesCount: p.isLiked ? p.likesCount - 1 : p.likesCount + 1
-        } : p);
-      });
-
-      return { previousPosts };
-    },
-    onError: (err: any, variables: any, context: any) => {
-      queryClient.setQueryData(['posts'], context?.previousPosts);
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-    }
-  });
-
+  const toggleLike = useToggleLike(post.id);
+ 
   const handleLikeClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!user) return;
-    likeMutation.mutate(undefined);
+    toggleLike.mutate();
   };
 
   const names = post.author.name.trim().split(" ");

@@ -20,14 +20,18 @@ export function usePopularPosts(limit = 3) {
   return useQuery({
     queryKey: ["home", "popular-posts", limit],
     queryFn: async (): Promise<HighlightPost[]> => {
+      const { data: { user } } = await supabase.auth.getUser();
+      
       const { data, error } = await supabase
         .from("posts")
         .select(`
           id, title, author_id, author_name, created_at,
           profiles:author_id (name, avatar_url),
           comments:comments(count),
-          likes:likes(count)
+          likesCount:likes(count),
+          userLike:likes!left(id)
         `)
+        .eq("userLike.user_id", user?.id)
         .order("created_at", { ascending: false })
         .limit(20);
 
@@ -37,18 +41,21 @@ export function usePopularPosts(limit = 3) {
       const mapped = (data || []).map((post: any) => {
         const profile = Array.isArray(post.profiles) ? post.profiles[0] : post.profiles;
         const commentCount = post.comments?.[0]?.count || 0;
-        const likeCount = post.likes?.[0]?.count || 0;
+        const likesCount = post.likesCount?.[0]?.count || 0;
+        const isLiked = !!post.userLike?.[0];
 
         return {
           id: post.id,
           author: profile?.name || post.author_name || "Anônimo",
+          author_id: post.author_id,
           title: post.title,
           avatar: profile?.avatar_url || undefined,
           time: formatRelativeTime(post.created_at),
           comments: commentCount,
-          likes: likeCount,
+          likesCount: likesCount,
+          isLiked: isLiked,
           shares: 0,
-          _engagement: commentCount + likeCount,
+          _engagement: commentCount + likesCount,
         };
       });
 

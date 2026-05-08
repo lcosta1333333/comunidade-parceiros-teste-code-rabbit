@@ -22,6 +22,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CMSLabel } from "@/components/shared/cms-label";
 import Link from "next/link";
 import Image from "next/image";
+import { useToggleLike } from "@/features/posts/hooks/use-toggle-like";
 
 interface HeroProps {
   userName: string;
@@ -296,6 +297,75 @@ export function JourneyCard({
 }
 
 // --- COMMUNITY HIGHLIGHTS ---
+function HighlightItem({ post }: { post: any }) {
+  const toggleLike = useToggleLike(post.id);
+
+  return (
+    <div className="relative">
+      <Link 
+        key={post.id}
+        href={`/comunidade?postId=${post.id}`}
+        className="p-6 hover:bg-muted/30 transition-all cursor-pointer group"
+      >
+        <div className="flex gap-4">
+          <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-background shadow-md">
+            {post.avatar ? (
+              <Image 
+                src={post.avatar} 
+                alt={post.author} 
+                fill 
+                className="object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-primary/20 flex items-center justify-center">
+                <span className="text-14 font-bold text-primary">
+                  {post.author?.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()}
+                </span>
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col gap-1 flex-1 min-w-0">
+            <div className="flex items-center justify-between">
+              <span className="text-13 font-bold text-foreground">{post.author}</span>
+              <span className="text-11 font-medium text-muted-foreground/60">{post.time}</span>
+            </div>
+            <h4 className="text-17 font-bold text-foreground group-hover:text-primary transition-colors leading-tight tracking-tight line-clamp-2">
+              {post.title}
+            </h4>
+            <div className="flex items-center gap-4 mt-2">
+              <div className="flex items-center gap-1.5 text-muted-foreground text-12">
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>{post.comments}</span>
+              </div>
+              <button 
+                className={cn(
+                  "flex items-center gap-1.5 text-12 transition-all active:scale-90",
+                  post.isLiked ? "text-red-500 font-bold" : "text-muted-foreground hover:text-red-400"
+                )}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  toggleLike.mutate();
+                }}
+              >
+                <Heart className={cn("w-3.5 h-3.5", post.isLiked && "fill-current")} />
+                <span>{post.likesCount}</span>
+              </button>
+              <div className="flex items-center gap-1.5 text-muted-foreground text-12">
+                <Share2 className="w-3.5 h-3.5" />
+                <span>{post.shares}</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center shrink-0">
+            <ArrowRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+          </div>
+        </div>
+      </Link>
+    </div>
+  );
+}
+
 export function CommunityHighlightsSection({ posts }: { posts: any[] }) {
   return (
     <section className="flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-700 delay-100 h-full">
@@ -305,56 +375,7 @@ export function CommunityHighlightsSection({ posts }: { posts: any[] }) {
       <div className="flex flex-col divide-y divide-border border rounded-2xl bg-card shadow-sm overflow-hidden flex-1">
         {posts?.length > 0 ? (
           posts.map((post) => (
-            <Link 
-              key={post.id}
-              href={`/comunidade?postId=${post.id}`}
-              className="p-6 hover:bg-muted/30 transition-all cursor-pointer group"
-            >
-              <div className="flex gap-4">
-                <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-background shadow-md">
-                  {post.avatar ? (
-                    <Image 
-                      src={post.avatar} 
-                      alt={post.author} 
-                      fill 
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-primary/20 flex items-center justify-center">
-                      <span className="text-14 font-bold text-primary">
-                        {post.author?.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-col gap-1 flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="text-13 font-bold text-foreground">{post.author}</span>
-                    <span className="text-11 font-medium text-muted-foreground/60">{post.time}</span>
-                  </div>
-                  <h4 className="text-17 font-bold text-foreground group-hover:text-primary transition-colors leading-tight tracking-tight line-clamp-2">
-                    {post.title}
-                  </h4>
-                  <div className="flex items-center gap-4 mt-2 opacity-60 group-hover:opacity-100 transition-opacity">
-                    <div className="flex items-center gap-1.5 text-muted-foreground text-12">
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>{post.comments}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-muted-foreground text-12">
-                      <Heart className="w-3.5 h-3.5" />
-                      <span>{post.likes}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-muted-foreground text-12">
-                      <Share2 className="w-3.5 h-3.5" />
-                      <span>{post.shares}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center shrink-0">
-                  <ArrowRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                </div>
-              </div>
-            </Link>
+            <HighlightItem key={post.id} post={post} />
           ))
         ) : (
           <div className="p-8 text-center text-muted-foreground text-12">
