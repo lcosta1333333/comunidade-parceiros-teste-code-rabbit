@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       hostname.includes('parceirospromo.com') ||
       hostname.includes('vercel.app');
     
-    const adminEmails = ['lorenzodiascosta9@gmail.com', 'lorenzo@amopromo.com'];
+    const adminEmails = ['lorenzodiascosta9@gmail.com', 'lorenzo@amopromo.com', 'lorenzo.costa@amopromo.com'];
 
     if (isDev && userEmail && adminEmails.includes(userEmail)) {
       console.log("✅ BYPASS ATIVADO: Usuário reconhecido como admin via whitelist/hostname.");
