@@ -141,14 +141,17 @@ export function PostComposer({
 
     // Circuito de segurança: timeout de 15s para destravar o spinner se o banco pendurar
     const safetyTimeout = setTimeout(() => {
-      if (isPublishing) {
-        console.error("PostComposer: Timeout de segurança atingido (15s). Destravando UI...");
-        setIsUpdating(false);
-        setIsUploading(false);
-        toast.error("Tempo limite atingido", {
-          description: "O servidor está demorando muito para responder. Tente atualizar a página."
-        });
-      }
+      // Se ainda estiver publicando após 15s, forçamos o destravamento
+      console.error("PostComposer: Timeout de segurança atingido (15s). Destravando UI...");
+      setIsUpdating(false);
+      setIsUploading(false);
+      
+      // Tentativa de fechar o modal para não deixar o usuário preso, 
+      // mesmo que o processo continue no background do banco
+      toast.error("O servidor está demorando para responder", {
+        description: "Sua publicação pode demorar alguns minutos para aparecer. Tente atualizar a página."
+      });
+      onClose(); 
     }, 15000);
     
     try {
