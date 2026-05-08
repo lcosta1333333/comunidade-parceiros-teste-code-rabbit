@@ -6,7 +6,7 @@ export const toggleLike = async (postId: string, userId: string) => {
     .from('posts')
     .select('author_id')
     .eq('id', postId)
-    .single();
+    .maybeSingle();
 
   // 2. Check if already liked
   const { data: existingLike } = await supabase
@@ -14,7 +14,7 @@ export const toggleLike = async (postId: string, userId: string) => {
     .select('id')
     .eq('post_id', postId)
     .eq('user_id', userId)
-    .single();
+    .maybeSingle();
 
   if (existingLike) {
     // 3. Unlike
