@@ -9,10 +9,10 @@ export const getPostDetail = async (postId: string, userId?: string): Promise<Po
       course_id, lesson_id, course_title, lesson_title, video_url,
       profiles:author_id (name, avatar_url),
       comments (
-        id, body, author_name, author_id, created_at,
+        id, body, author_name, author_id, created_at, parent_id,
         profiles:author_id (name, avatar_url)
       ),
-      likes:likes(count)
+      likesCount:likes(count)
     `)
     .eq('id', postId)
     .single();
@@ -28,7 +28,7 @@ export const getPostDetail = async (postId: string, userId?: string): Promise<Po
     return {
       id: c.id,
       body: c.body,
-      parentId: null, // Downgrade seguro até migração de parent_id ser verificada
+      parentId: c.parent_id,
       author: { 
         id: c.author_id,
         name: profile?.name || c.author_name || "Anônimo",
@@ -38,13 +38,13 @@ export const getPostDetail = async (postId: string, userId?: string): Promise<Po
       replies: []
     };
   });
-
+ 
   // Construção da Árvore de Comentários (Limitado a 2 níveis para UX simplificada)
   const commentMap = new Map();
   const commentTree: any[] = [];
-
+ 
   rawComments.forEach((c: any) => commentMap.set(c.id, c));
-
+ 
   rawComments.forEach((c: any) => {
     if (c.parentId && commentMap.has(c.parentId)) {
       commentMap.get(c.parentId).replies.push(c);
@@ -52,15 +52,15 @@ export const getPostDetail = async (postId: string, userId?: string): Promise<Po
       commentTree.push(c);
     }
   });
-
+ 
   // Ordenação cronológica
   commentTree.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
   commentTree.forEach(c => {
     c.replies.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
   });
-
+ 
   const postProfile = Array.isArray(data.profiles) ? data.profiles[0] : data.profiles;
-
+ 
   return {
     id: data.id,
     title: data.title,
@@ -75,7 +75,7 @@ export const getPostDetail = async (postId: string, userId?: string): Promise<Po
     createdAt: data.created_at,
     commentCount: rawComments.length,
     comments: commentTree,
-    likesCount: data.likes?.[0]?.count || 0,
+    likesCount: data.likesCount?.[0]?.count || 0,
     isLiked: false, 
     courseId: data.course_id,
     lessonId: data.lesson_id,
