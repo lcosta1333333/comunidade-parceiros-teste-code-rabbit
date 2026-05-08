@@ -478,7 +478,13 @@ function ComunidadeContent() {
 
         <PostDetailPanel
           postId={selectedPostId}
-          onClose={() => setSelectedPostId(null)}
+          onClose={() => {
+            setSelectedPostId(null);
+            // Limpa o parâmetro da URL ao fechar para permitir reabrir via notificação
+            const params = new URLSearchParams(searchParams.toString());
+            params.delete("openPostId");
+            router.replace(`/comunidade${params.toString() ? `?${params.toString()}` : ""}`, { scroll: false });
+          }}
         />
       </AppContainer>
     </ProfileModalProvider>
