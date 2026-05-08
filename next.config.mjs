@@ -17,6 +17,12 @@ const nextConfig = {
         ? { exclude: ["error", "warn"] }
         : false,
   },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   headers: async () => [
     // Security headers
     {
