@@ -136,7 +136,6 @@ export function PostComposer({
     
     if (!title.trim() || !body.trim()) {
       console.warn("PostComposer: Tentativa de publicação com campos vazios.");
-      setIsPublishing(false); // Reset early if empty
       return;
     }
 
@@ -144,7 +143,6 @@ export function PostComposer({
     const safetyTimeout = setTimeout(() => {
       if (isPublishing) {
         console.error("PostComposer: Timeout de segurança atingido (15s). Destravando UI...");
-        setIsPublishing(false);
         setIsUpdating(false);
         setIsUploading(false);
         toast.error("Tempo limite atingido", {
@@ -249,7 +247,6 @@ export function PostComposer({
       });
       setIsUpdating(false);
       setIsUploading(false);
-      setIsPublishing(false);
     } finally {
       if (typeof safetyTimeout !== 'undefined') {
         clearTimeout(safetyTimeout);
