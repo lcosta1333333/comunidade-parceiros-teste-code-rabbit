@@ -269,7 +269,12 @@ function ComunidadeContent() {
     const lessonTitle = searchParams.get("lessonTitle");
     const videoUrl = searchParams.get("videoUrl");
     const openComposer = searchParams.get("openComposer") === "true";
+    const openPostId = searchParams.get("openPostId");
     
+    if (openPostId) {
+      setSelectedPostId(openPostId);
+    }
+
     if (title || body || openComposer || lessonId) {
       setComposerDefaults(prev => ({
         ...prev,
