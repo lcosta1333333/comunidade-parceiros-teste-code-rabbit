@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase/client";
 
 export const toggleLike = async (postId: string, userId: string) => {
+  console.log("🚀 [DEBUG CURTIDA] Iniciando toggleLike para post:", postId);
+  
   // 1. Get post author to notify
   const { data: post } = await supabase
     .from('posts')
@@ -15,6 +17,8 @@ export const toggleLike = async (postId: string, userId: string) => {
     .eq('post_id', postId)
     .eq('user_id', userId)
     .maybeSingle();
+
+  console.log("📊 [DEBUG CURTIDA] Resultado da busca:", { existingLike });
 
   if (existingLike) {
     // 3. Unlike
