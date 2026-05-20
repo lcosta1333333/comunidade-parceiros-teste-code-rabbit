@@ -52,6 +52,7 @@ export function usePopularPosts(limit = 3) {
           avatar: profile?.avatar_url || undefined,
           time: formatRelativeTime(post.created_at),
           comments: commentCount,
+          likes: likesCount,
           likesCount: likesCount,
           isLiked: isLiked,
           shares: 0,

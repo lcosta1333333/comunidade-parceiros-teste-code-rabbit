@@ -10,7 +10,7 @@ import { ContextSidebarProvider } from "@/providers/context-sidebar-provider";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <TooltipProvider delayDuration={0}>
+    <TooltipProvider>
       <SidebarProvider defaultOpen>
         <ContextSidebarProvider>
           <div className="flex h-screen bg-background w-full overflow-hidden">

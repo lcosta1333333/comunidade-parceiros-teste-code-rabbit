@@ -109,7 +109,7 @@ export const HeroSection: React.FC<HeroProps> = ({
             </div>
           </div>
 
-          {level.next_pts && (
+          {level.next_pts && xp !== undefined && (
             <p className="text-11 font-medium text-muted-foreground text-center md:text-right">
               Faltam <span className="font-bold text-foreground">{level.next_pts - xp}</span> XP para o nível {level.id + 1}
             </p>

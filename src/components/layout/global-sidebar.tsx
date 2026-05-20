@@ -218,23 +218,22 @@ export function GlobalSidebar() {
             const ItemIcon = item.icon || Settings;
             return (
               <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  isActive={isActive}
-                  tooltip={item.label}
-                  onClick={handleMobileClose}
-                  asChild
-                  className={cn(
-                    "transition-colors duration-200",
-                    isActive 
-                      ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" 
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                  )}
-                >
-                  <Link href={item.href} className="flex items-center w-full">
+                <Link href={item.href}>
+                  <SidebarMenuButton
+                    isActive={isActive}
+                    tooltip={item.label}
+                    onClick={handleMobileClose}
+                    className={cn(
+                      "transition-colors duration-200",
+                      isActive
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                    )}
+                  >
                     <ItemIcon className="h-5 w-5 shrink-0" />
                     <span className="font-bold text-13 tracking-tight group-data-[collapsible=icon]:hidden">{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
+                  </SidebarMenuButton>
+                </Link>
               </SidebarMenuItem>
             );
           })}
@@ -258,26 +257,25 @@ export function GlobalSidebar() {
                 return (
                   <SidebarMenu className="px-2" key={item.href}>
                     <SidebarMenuItem>
-                      <SidebarMenuButton
-                        isActive={isActive}
-                        tooltip={item.label}
-                        onClick={handleMobileClose}
-                        asChild
-                        className={cn(
-                          "h-9 rounded-md transition-all duration-200",
-                          isActive 
-                            ? "bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary font-semibold" 
-                            : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                        )}
-                      >
-                        <Link href={item.href} className="flex items-center gap-3 w-full h-full">
+                      <Link href={item.href}>
+                        <SidebarMenuButton
+                          isActive={isActive}
+                          tooltip={item.label}
+                          onClick={handleMobileClose}
+                          className={cn(
+                            "h-9 rounded-md transition-all duration-200",
+                            isActive
+                              ? "bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary font-semibold"
+                              : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                          )}
+                        >
                           {(() => {
                             const ItemIcon = item.icon ?? Settings;
                             return <ItemIcon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground/60")} />;
                           })()}
                           <span className="text-13 group-data-[collapsible=icon]:hidden">{item.label}</span>
-                        </Link>
-                      </SidebarMenuButton>
+                        </SidebarMenuButton>
+                      </Link>
                     </SidebarMenuItem>
                   </SidebarMenu>
                 );
@@ -316,19 +314,19 @@ export function GlobalSidebar() {
                             const isActive = pathname === item.href;
                             return (
                               <SidebarMenuItem key={item.href}>
-                                <SidebarMenuButton
-                                  isActive={isActive}
-                                  tooltip={item.label}
-                                  onClick={handleMobileClose}
-                                  asChild
-                                  className={cn(
-                                    "h-9 rounded-md transition-all duration-200",
-                                    isActive 
-                                      ? "bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary font-semibold" 
-                                      : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                                  )}
-                                >
-                                  <Link href={item.href} className="flex items-center gap-3 w-full h-full">
+                                <Link href={item.href}>
+                                  <SidebarMenuButton
+                                    isActive={isActive}
+                                    tooltip={item.label}
+                                    onClick={handleMobileClose}
+                                    className={cn(
+                                      "h-9 rounded-md transition-all duration-200",
+                                      isActive
+                                        ? "bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary font-semibold"
+                                        : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                                    )}
+                                  >
+                                    <div className="flex items-center gap-3 w-full h-full">
                                     {(() => {
                                       const ItemIcon = item.icon || Settings;
                                       return <ItemIcon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground/60")} />;
@@ -341,8 +339,9 @@ export function GlobalSidebar() {
                                     ) : item.showBadge && (
                                       <div className="ml-auto w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)] group-data-[collapsible=icon]:hidden" />
                                     )}
-                                  </Link>
-                                </SidebarMenuButton>
+                                    </div>
+                                  </SidebarMenuButton>
+                                </Link>
                               </SidebarMenuItem>
                             );
                           })}

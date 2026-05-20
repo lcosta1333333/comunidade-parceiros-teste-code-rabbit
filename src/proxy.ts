@@ -2,9 +2,10 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
 
 /**
- * Middleware para controle de acesso (Staging) e refresh de sessão (Supabase)
+ * Proxy para controle de acesso (Staging) e refresh de sessão (Supabase)
+ * Next.js 16: middleware.ts → proxy.ts com função chamada 'proxy'
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const stagingToken = process.env.STAGING_ACCESS_TOKEN;
   
   // 1. Lógica de Proteção de Staging

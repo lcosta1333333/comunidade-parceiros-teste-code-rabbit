@@ -396,16 +396,17 @@ export default function AdminJornadaPage() {
               </div>
               <div className="bg-background rounded-[24px] p-6 shadow-2xl shadow-primary/5 transform transition-all hover:scale-[1.01] origin-top">
                  {editingJourney && (
-                   <JourneyCard 
+                   <JourneyCard
                      progress={40}
-                     milestones={(editingJourney.steps || []).map((s, i) => ({ 
-                       label: s.label, 
-                       completed: i === 0, 
+                     milestones={(editingJourney.steps || []).map((s, i) => ({
+                       id: s.milestone_id || `milestone-${i}`,
+                       label: s.label,
+                       completed: i === 0,
                        isCurrent: i === 1,
                        milestone_id: s.milestone_id
                      }))}
                      buttonText={editingJourney.cta_label || 'Ir para missão'}
-                     config={editingJourney} 
+                     config={editingJourney}
                    />
                  )}
               </div>

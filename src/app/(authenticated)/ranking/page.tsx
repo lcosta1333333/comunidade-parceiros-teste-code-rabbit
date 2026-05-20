@@ -62,6 +62,7 @@ export default function RankingPage() {
 
     async function fetchUserData() {
       try {
+        if (!user?.id) return;
         const [{ data: stats }, { data: profile }] = await Promise.all([
           supabase.from('user_stats').select('total_points').eq('user_id', user.id).maybeSingle(),
           supabase.from('profiles').select('name, avatar_url').eq('id', user.id).maybeSingle(),
@@ -234,10 +235,8 @@ export default function RankingPage() {
         </div>
         
         <Dialog>
-          <DialogTrigger asChild>
-            <button className="text-12 font-bold tracking-tight text-muted-foreground/60 hover:text-primary transition-colors inline-flex items-center gap-1.5 underline underline-offset-8 decoration-dotted">
-              Regras de Pontuação
-            </button>
+          <DialogTrigger className="text-12 font-bold tracking-tight text-muted-foreground/60 hover:text-primary transition-colors inline-flex items-center gap-1.5 underline underline-offset-8 decoration-dotted">
+            Regras de Pontuação
           </DialogTrigger>
           <DialogContent className="sm:max-w-2xl rounded-2xl">
             <DialogHeader>
@@ -288,11 +287,9 @@ export default function RankingPage() {
             </div>
 
             <DialogFooter className="mt-4">
-              <DialogClose asChild>
-                <Button className="w-full font-bold tracking-tight h-12 rounded-lg shadow-lg">
-                  <CMSLabel id="ranking.dialog.button" fallback="Entendi, valeu!" />
-                </Button>
-              </DialogClose>
+              <Button className="w-full font-bold tracking-tight h-12 rounded-lg shadow-lg">
+                <CMSLabel id="ranking.dialog.button" fallback="Entendi, valeu!" />
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
