@@ -40,7 +40,7 @@ export default function CoursesPage() {
     : allCourses.filter((c: Course) => c.category === activeCategory);
 
   return (
-    <AppContainer className="flex flex-col gap-12 h-full pb-40 py-10">
+    <AppContainer className="flex flex-col gap-12 h-full pb-40 pt-16 md:pt-20 py-10">
       
       {/* 1. DASHBOARD HERO (VERSÃO PURE ELITE) */}
       <header className="bg-white border rounded-3xl p-6 md:p-10 flex flex-col gap-6 shadow-sm">
