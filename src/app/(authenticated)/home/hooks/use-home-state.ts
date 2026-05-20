@@ -88,7 +88,7 @@ export function useHomeState() {
 
       if (!publishedCourses || publishedCourses.length === 0) return 0;
 
-      const courseIds = publishedCourses.map((c) => c.id);
+      const courseIds = publishedCourses.map((c: any) => c.id);
       const { data: modules } = await supabase
         .from("modules")
         .select("id")
@@ -96,7 +96,7 @@ export function useHomeState() {
 
       if (!modules || modules.length === 0) return 0;
 
-      const moduleIds = modules.map((m) => m.id);
+      const moduleIds = modules.map((m: any) => m.id);
       const { count: totalLessons } = await supabase
         .from("lessons")
         .select("id", { count: "exact", head: true })
@@ -110,7 +110,7 @@ export function useHomeState() {
         .select("id")
         .in("module_id", moduleIds);
 
-      const lessonIds = (allLessons || []).map((l) => l.id);
+      const lessonIds = (allLessons || []).map((l: any) => l.id);
 
       const { count: completedLessons } = await supabase
         .from("user_progress")

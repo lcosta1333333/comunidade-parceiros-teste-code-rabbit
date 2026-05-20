@@ -108,7 +108,7 @@ export default function AdminCMSPage() {
             />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
-            {categories.map(cat => (
+            {categories.map((cat: any) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}

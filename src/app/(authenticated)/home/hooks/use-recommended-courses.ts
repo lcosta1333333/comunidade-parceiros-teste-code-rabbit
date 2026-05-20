@@ -31,7 +31,7 @@ export function useRecommendedCourses(limit = 3) {
 
       if (!user) {
         // Sem user logado, retorna os primeiros cursos como "básicos"
-        return allCourses.slice(0, limit).map((c) => ({
+        return allCourses.slice(0, limit).map((c: any) => ({
           id: c.id,
           title: c.title,
           type: "Trilha Base",
@@ -44,7 +44,7 @@ export function useRecommendedCourses(limit = 3) {
         .select("lesson_id")
         .eq("user_id", user.id);
 
-      const userLessonIds = new Set((userProgress || []).map((p) => p.lesson_id));
+      const userLessonIds = new Set((userProgress || []).map((p: any) => p.lesson_id));
 
       // Identificar cursos que o usuário já começou
       const startedCourseIds = new Set<string>();
@@ -60,27 +60,27 @@ export function useRecommendedCourses(limit = 3) {
         const { data: lessons } = await supabase
           .from("lessons")
           .select("id")
-          .in("module_id", modules.map((m) => m.id));
+          .in("module_id", modules.map((m: any) => m.id));
 
-        const hasProgress = (lessons || []).some((l) => userLessonIds.has(l.id));
+        const hasProgress = (lessons || []).some((l: any) => userLessonIds.has(l.id));
         if (hasProgress) {
           startedCourseIds.add(course.id);
         }
       }
 
       // 3. Filtrar cursos não iniciados
-      const notStarted = allCourses.filter((c) => !startedCourseIds.has(c.id));
+      const notStarted = allCourses.filter((c: any) => !startedCourseIds.has(c.id));
 
       // Se não tem cursos não iniciados, retorna os que existem como "Em progresso"
       if (notStarted.length === 0) {
-        return allCourses.slice(0, limit).map((c) => ({
+        return allCourses.slice(0, limit).map((c: any) => ({
           id: c.id,
           title: c.title,
           type: startedCourseIds.has(c.id) ? "Continuar" : "Trilha Base",
         }));
       }
 
-      return notStarted.slice(0, limit).map((c) => ({
+      return notStarted.slice(0, limit).map((c: any) => ({
         id: c.id,
         title: c.title,
         type: startedCourseIds.size > 0 ? "Curso Recomendado" : "Trilha Base",

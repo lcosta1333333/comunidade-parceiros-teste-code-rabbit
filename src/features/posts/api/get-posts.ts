@@ -48,7 +48,7 @@ export const getPosts = async (userId?: string, mode: FeedMode = "recent"): Prom
       .select('post_id')
       .eq('user_id', userId);
     
-    userLikedPostIds = new Set((userLikes || []).map(l => l.post_id));
+    userLikedPostIds = new Set((userLikes || []).map((l: any) => l.post_id));
   }
 
   const mapped = (data || []).map((post: any) => {

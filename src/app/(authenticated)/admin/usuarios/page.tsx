@@ -64,7 +64,7 @@ export default function AdminUsersPage() {
       .eq("id", profile.id);
 
     if (!error) {
-      setProfiles(prev => prev.map(p => 
+      setProfiles(prev => prev.map((p: any) => 
         p.id === profile.id ? { ...p, is_admin: newValue } : p
       ));
       toast.success(
@@ -164,7 +164,7 @@ export default function AdminUsersPage() {
               </thead>
               <tbody className="divide-y divide-border/30">
                 {isLoading ? (
-                  [1, 2, 3, 4, 5].map(i => (
+                  [1, 2, 3, 4, 5].map((i: any) => (
                     <tr key={i} className="animate-pulse">
                       <td className="px-xl py-xl"><div className="h-10 w-40 bg-muted rounded-lg" /></td>
                       <td className="px-xl py-xl"><div className="h-6 w-16 bg-muted rounded-full mx-auto" /></td>
@@ -174,7 +174,7 @@ export default function AdminUsersPage() {
                     </tr>
                   ))
                 ) : filteredProfiles.length > 0 ? (
-                  filteredProfiles.map(profile => {
+                  filteredProfiles.map((profile: any) => {
                     const isSelf = profile.id === currentUser?.id;
                     return (
                       <tr key={profile.id} className="hover:bg-muted/20 transition-colors group">

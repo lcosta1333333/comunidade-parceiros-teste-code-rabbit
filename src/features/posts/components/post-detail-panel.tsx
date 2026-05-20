@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { 
-  Heart, MessageSquare, Bookmark, MoreHorizontal, 
-  Maximize2, X, CheckCircle2, MessageSquarePlus, Flag, Edit2, Trash2 
+import {
+  Heart, MessageSquare, Bookmark, MoreHorizontal,
+  Maximize2, X, CheckCircle2, MessageSquarePlus, Flag, Edit2, Trash2, AlertCircle
 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { 
@@ -180,12 +180,12 @@ export function PostDetailPanel({ postId, onClose }: PostDetailPanelProps) {
              </div>
            ) : isError ? (
              <div className="flex-1 flex flex-col items-center justify-center gap-4 py-20">
-               <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
-                 <Flag className="w-6 h-6 text-destructive" />
+               <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center">
+                 <AlertCircle className="w-6 h-6 text-amber-500" />
                </div>
                <div className="text-center">
-                 <p className="text-16 font-bold text-foreground">Ops! Algo deu errado.</p>
-                 <p className="text-14 text-muted-foreground mt-1">Não conseguimos carregar os detalhes desta publicação.</p>
+                 <p className="text-16 font-bold text-foreground">Esta publicação não está disponível</p>
+                 <p className="text-14 text-muted-foreground mt-1">Pode ter sido deletada ou arquivada pelo autor.</p>
                </div>
                <Button variant="outline" onClick={onClose} className="mt-4 font-bold">
                  Voltar para o Feed
@@ -272,7 +272,7 @@ export function PostDetailPanel({ postId, onClose }: PostDetailPanelProps) {
                <div className="mt-8 flex flex-col gap-6">
                  {renderPost.comments.length > 0 ? (
                    <div className="flex flex-col gap-4">
-                     {renderPost.comments.map(comment => (
+                     {renderPost.comments.map((comment: any) => (
                        <PostCommentItem key={comment.id} comment={comment} postId={renderPost.id} />
                      ))}
                    </div>

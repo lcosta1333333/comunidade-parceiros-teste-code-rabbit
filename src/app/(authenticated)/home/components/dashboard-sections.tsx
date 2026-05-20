@@ -199,47 +199,92 @@ export function JourneyCard({
   milestones,
   buttonText, 
   onClick,
-  config
+  config,
+  nextStepType
 }: { 
   progress?: number;
   milestones: Milestone[];
   buttonText: string;
   onClick?: () => void;
   config?: HomeJourneyConfig;
+  nextStepType?: NextStepType;
 }) {
   const hasProgress = progress !== undefined;
+  const isCompleted = progress === 100;
+
+  const getNextStepHref = () => {
+    if (config?.cta_link && config.cta_link !== '#') return config.cta_link;
+    switch (nextStepType) {
+      case 'COURSE': return '/cursos';
+      case 'POST':
+      case 'COMMENT':
+      case 'JOURNEY':
+      default:
+        return '/comunidade';
+    }
+  };
+
+  const buttonContent = (
+    <Button 
+      onClick={onClick}
+      className={cn(
+        "w-full h-12 font-black tracking-tight text-14 shadow-lg transition-all active:scale-[0.98] rounded-xl hover:translate-y-[-1px]",
+        isCompleted 
+          ? "bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-violet-500/20" 
+          : "bg-primary hover:bg-primary/90 text-primary-foreground shadow-primary/20"
+      )}
+    >
+      {isCompleted ? "Ir para a Arena (Feed)" : (config?.cta_label || buttonText)}
+      <ArrowRight className="w-4 h-4 ml-2" />
+    </Button>
+  );
+
   return (
     <section className="flex flex-col gap-3 h-full">
       <h2 className="text-12 font-bold text-muted-foreground tracking-tight px-1 uppercase letter-spacing-widest">
-        {config?.badge_label || <CMSLabel id="home.section.journey" fallback="Sua jornada" />}
+        {isCompleted ? "Jornada Concluída" : (config?.badge_label || <CMSLabel id="home.section.journey" fallback="Sua jornada" />)}
       </h2>
-      <div className="p-6 rounded-3xl border bg-card shadow-sm flex flex-col gap-5 justify-between flex-1 min-h-[280px] relative overflow-hidden group">
+      <div className={cn(
+        "p-6 rounded-3xl border bg-card shadow-sm flex flex-col gap-5 justify-between flex-1 min-h-[280px] relative overflow-hidden group",
+        isCompleted && "border-violet-500/30 shadow-[0_0_15px_rgba(124,58,237,0.05)]"
+      )}>
         {/* Background Accent */}
-        <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-primary/5 rounded-full blur-2xl group-hover:bg-primary/10 transition-colors" />
+        <div className={cn(
+          "absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full blur-2xl transition-colors",
+          isCompleted 
+            ? "bg-violet-500/10 group-hover:bg-violet-500/15" 
+            : "bg-primary/5 group-hover:bg-primary/10"
+        )} />
 
         <div className="flex flex-col gap-4 relative z-10">
           <div className="flex flex-col gap-1">
             <h3 className="text-20 font-black tracking-tighter text-foreground leading-tight">
-              {config?.title || "Pronto para evoluir?"}
+              {isCompleted ? "Você dominou o início! 🎓" : (config?.title || "Pronto para evoluir?")}
             </h3>
-            {config?.description && (
-              <p className="text-13 text-muted-foreground leading-relaxed">
-                {config.description}
-              </p>
-            )}
+            <p className="text-13 text-muted-foreground leading-relaxed">
+              {isCompleted 
+                ? "Sua jornada inicial está 100% concluída. Continue evoluindo e subindo no ranking interagindo com a comunidade!" 
+                : (config?.description || "Complete as missões iniciais para subir de nível e desbloquear novas funcionalidades.")}
+            </p>
           </div>
 
           {/* Progress bar */}
-          <div className="flex flex-col gap-2 bg-muted/30 p-3 rounded-xl border border-border/40">
+          <div className={cn(
+            "flex flex-col gap-2 p-3 rounded-xl border",
+            isCompleted ? "bg-violet-500/5 border-violet-500/20" : "bg-muted/30 border-border/40"
+          )}>
             <div className="flex items-center justify-between">
-              <span className="text-12 font-bold text-foreground">
-                {hasProgress ? `${progress}% concluído` : "Calculando jornada..."}
+              <span className={cn("text-12 font-bold", isCompleted ? "text-violet-600" : "text-foreground")}>
+                {isCompleted ? "Jornada Concluída! 🎉" : (hasProgress ? `${progress}% concluído` : "Calculando jornada...")}
               </span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+              <Sparkles className={cn("w-3.5 h-3.5", isCompleted ? "text-violet-500 animate-bounce" : "text-amber-400 animate-pulse")} />
             </div>
             <div className="h-2 w-full bg-muted rounded-full overflow-hidden shadow-inner">
               <div 
-                className="h-full bg-primary rounded-full transition-all duration-1000 ease-out relative" 
+                className={cn(
+                  "h-full rounded-full transition-all duration-1000 ease-out relative",
+                  isCompleted ? "bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500" : "bg-primary"
+                )}
                 style={{ width: `${progress}%` }} 
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
@@ -248,48 +293,67 @@ export function JourneyCard({
           </div>
 
           {/* Milestones checklist */}
-          <div className="flex flex-col gap-1.5 px-1 mt-1">
-            {milestones.map((m, i) => (
-              <div 
-                key={i} 
-                className={cn(
-                  "flex items-center gap-3 py-1 rounded-lg transition-all",
-                  m.isCurrent && "translate-x-1"
-                )}
-              >
-                {m.completed ? (
-                  <div className="w-5 h-5 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center shrink-0">
-                    <Check className="w-3 h-3 text-primary" strokeWidth={4} />
+          <div className="flex flex-col gap-2.5 px-1 mt-1">
+            {isCompleted ? (
+              <>
+                <div className="flex items-center gap-3 py-0.5 rounded-lg transition-all hover:translate-x-1 duration-200">
+                  <div className="w-5 h-5 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-3 h-3 text-amber-500 fill-current" />
                   </div>
-                ) : (
-                  <div className={cn(
-                    "w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center",
-                    m.isCurrent ? "border-primary shadow-[0_0_8px_rgba(var(--primary),0.3)]" : "border-muted-foreground/30"
+                  <span className="text-13 leading-tight tracking-tight font-medium text-foreground">
+                    Compartilhe sua maior vitória no Feed <span className="text-10 font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded ml-1">+15 XP</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 py-0.5 rounded-lg transition-all hover:translate-x-1 duration-200">
+                  <div className="w-5 h-5 rounded-full bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
+                    <MessageCircle className="w-3 h-3 text-violet-500" />
+                  </div>
+                  <span className="text-13 leading-tight tracking-tight font-medium text-foreground">
+                    Comente e tire dúvidas dos parceiros <span className="text-10 font-bold text-violet-600 bg-violet-500/10 px-1.5 py-0.5 rounded ml-1">+5 XP</span>
+                  </span>
+                </div>
+              </>
+            ) : (
+              milestones.map((m, i) => (
+                <div 
+                  key={i} 
+                  className={cn(
+                    "flex items-center gap-3 py-1 rounded-lg transition-all",
+                    m.isCurrent && "translate-x-1"
+                  )}
+                >
+                  {m.completed ? (
+                    <div className="w-5 h-5 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3 text-primary" strokeWidth={4} />
+                    </div>
+                  ) : (
+                    <div className={cn(
+                      "w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center",
+                      m.isCurrent ? "border-primary shadow-[0_0_8px_rgba(var(--primary),0.3)]" : "border-muted-foreground/30"
+                    )}>
+                      {m.isCurrent && <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />}
+                    </div>
+                  )}
+                  <span className={cn(
+                    "text-14 leading-tight tracking-tight",
+                    m.completed && "text-muted-foreground/60 line-through font-medium",
+                    m.isCurrent && "font-black text-foreground",
+                    !m.completed && !m.isCurrent && "text-muted-foreground/70 font-medium"
                   )}>
-                    {m.isCurrent && <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />}
-                  </div>
-                )}
-                <span className={cn(
-                  "text-14 leading-tight tracking-tight",
-                  m.completed && "text-muted-foreground/60 line-through font-medium",
-                  m.isCurrent && "font-black text-foreground",
-                  !m.completed && !m.isCurrent && "text-muted-foreground/70 font-medium"
-                )}>
-                  {m.label}
-                </span>
-              </div>
-            ))}
+                    {m.label}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
         
         <div className="relative z-10 pt-2">
-          <Button 
-            onClick={onClick}
-            className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-black tracking-tight text-14 shadow-lg shadow-primary/20 transition-all active:scale-[0.98] rounded-xl hover:translate-y-[-1px]"
-          >
-            {config?.cta_label || buttonText}
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
+          {onClick ? buttonContent : (
+            <Link href={isCompleted ? "/comunidade" : getNextStepHref()} className="block w-full">
+              {buttonContent}
+            </Link>
+          )}
         </div>
       </div>
     </section>
@@ -302,9 +366,9 @@ function HighlightItem({ post }: { post: any }) {
 
   return (
     <div className="relative">
-      <Link 
+      <Link
         key={post.id}
-        href={`/comunidade?postId=${post.id}`}
+        href={`/comunidade?openPostId=${post.id}`}
         className="p-6 hover:bg-muted/30 transition-all cursor-pointer group"
       >
         <div className="flex gap-4">

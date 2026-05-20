@@ -33,11 +33,11 @@ export default function CoursesPage() {
     .sort((a: any, b: any) => (b.progress_percentage || 0) - (a.progress_percentage || 0));
 
   // Categorias únicas
-  const categories = ["Todos", ...Array.from(new Set(allCourses.map(c => c.category).filter(Boolean)))];
+  const categories: string[] = ["Todos", ...Array.from(new Set(allCourses.map((c: Course & { progress_percentage?: number }) => c.category).filter(Boolean))) as string[]];
 
   const filteredCourses = activeCategory === "Todos" 
     ? allCourses 
-    : allCourses.filter(c => c.category === activeCategory);
+    : allCourses.filter((c: Course) => c.category === activeCategory);
 
   return (
     <AppContainer className="flex flex-col gap-12 h-full pb-40 py-10">
@@ -82,7 +82,7 @@ export default function CoursesPage() {
             </h2>
           </div>
           <div className="flex flex-col md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 w-full">
-            {continueWatching.slice(0, 4).map(course => (
+            {continueWatching.slice(0, 4).map((course: Course & { progress_percentage?: number }) => (
               <div 
                 key={course.id} 
                 className="group relative bg-white border border-border rounded-2xl p-5 md:p-6 shadow-sm hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex flex-col w-full h-full"
@@ -134,7 +134,7 @@ export default function CoursesPage() {
             <CMSLabel id="courses.paths.title" fallback="Trilhas Recomendadas" />
           </h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {paths.map(path => (
+            {paths.map((path: any) => (
               <div key={path.id} className="relative group cursor-pointer bg-card border border-border/50 rounded-xl p-8 flex flex-col md:flex-row gap-6 hover:shadow-xl transition-all hover:-translate-y-1">
                 <div className="flex-1 space-y-4">
                   <div className="flex items-center gap-2">
@@ -176,7 +176,7 @@ export default function CoursesPage() {
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scroll-hide">
-            {categories.map(cat => (
+            {categories.map((cat: string) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
@@ -205,7 +205,7 @@ export default function CoursesPage() {
           </div>
         ) : filteredCourses.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {filteredCourses.map((course) => (
+            {filteredCourses.map((course: Course) => (
               <CourseCard key={course.id} course={course} />
             ))}
           </div>

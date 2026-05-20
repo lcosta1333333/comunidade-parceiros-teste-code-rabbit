@@ -142,7 +142,7 @@ export default function AdminCoursesPage() {
           </thead>
           <tbody className="divide-y divide-border/30">
             {isLoading ? (
-              [1, 2, 3, 4].map(i => (
+              [1, 2, 3, 4].map((i: any) => (
                 <tr key={i} className="animate-pulse">
                   <td className="px-xl py-xl"><div className="h-5 w-16 bg-muted rounded-full mx-auto" /></td>
                   <td className="px-xl py-xl"><div className="h-4 w-60 bg-muted rounded" /></td>

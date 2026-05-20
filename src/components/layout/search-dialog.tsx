@@ -70,9 +70,9 @@ export function SearchDialog() {
         ]);
 
         const combined: SearchResult[] = [
-          ...(posts || []).map(p => ({ type: "post" as const, id: p.id, title: p.title })),
-          ...(profiles || []).map(p => ({ type: "profile" as const, id: p.id, title: p.name })),
-          ...(courses || []).map(p => ({ type: "course" as const, id: p.id, title: p.title })),
+          ...(posts || []).map((p: any) => ({ type: "post" as const, id: p.id, title: p.title })),
+          ...(profiles || []).map((p: any) => ({ type: "profile" as const, id: p.id, title: p.name })),
+          ...(courses || []).map((p: any) => ({ type: "course" as const, id: p.id, title: p.title })),
         ];
 
         setResults(combined);

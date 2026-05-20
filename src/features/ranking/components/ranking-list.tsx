@@ -112,9 +112,6 @@ export function RankingList({ members, isLoading }: RankingListProps) {
                 <span className="text-16 font-bold text-foreground group-hover:text-primary transition-colors leading-none tracking-tight truncate">
                   {member.name}
                 </span>
-                <span className="text-12 text-muted-foreground font-bold tracking-tight opacity-40">
-                  {index === 0 ? "Mestre da Alcateia" : index === 1 ? "Vice-Líder" : index === 2 ? "Top 3 Ranking" : "Membro Ativo"}
-                </span>
               </div>
             </div>
           </div>

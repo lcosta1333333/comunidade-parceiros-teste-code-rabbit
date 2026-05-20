@@ -61,7 +61,7 @@ export async function getPendingReports(): Promise<ReportWithDetails[]> {
   if (error) throw error;
   
   // Tratar o retorno do join
-  return (data as any[]).map(report => ({
+  return (data as any[]).map((report: any) => ({
     ...report,
     reporter: Array.isArray(report.reporter) ? report.reporter[0] : report.reporter,
     target_author: Array.isArray(report.target_author) ? report.target_author[0] : report.target_author

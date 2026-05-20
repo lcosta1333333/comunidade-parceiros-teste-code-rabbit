@@ -9,17 +9,17 @@ export function useCourses() {
     queryKey: ['courses', user?.id],
     queryFn: async () => {
       const courses = await coursesApi.getCourses();
-      if (!user) return courses.map(c => ({ ...c, progress_percentage: 0 }));
+      if (!user) return courses.map((c: any) => ({ ...c, progress_percentage: 0 }));
 
       // Busca progresso do usuário
       const progress = await coursesApi.getUserProgress(user.id);
       
       // Busca todas as lições para mapear quais pertencem a quais cursos
       // (Simplificação: em produção isso viria do backend já calculado)
-      const coursesWithProgress = await Promise.all(courses.map(async (course) => {
+      const coursesWithProgress = await Promise.all(courses.map(async (course: any) => {
         // Pega as lições deste curso (pode ser otimizado)
         const { lessons } = await coursesApi.getCourseDetail(course.id);
-        const courseLessonIds = lessons.map(l => l.id);
+        const courseLessonIds = lessons.map((l: any) => l.id);
         
         const completedCount = progress.filter(p => 
           courseLessonIds.includes(p.lesson_id) && p.completed

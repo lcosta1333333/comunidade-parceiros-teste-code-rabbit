@@ -45,7 +45,7 @@ export function useCurrentCourse() {
         .select("id")
         .eq("course_id", courseId);
 
-      const moduleIds = (allModules || []).map((m) => m.id);
+      const moduleIds = (allModules || []).map((m: any) => m.id);
 
       const { count: totalLessons } = await supabase
         .from("lessons")
@@ -58,7 +58,7 @@ export function useCurrentCourse() {
         .select("id")
         .in("module_id", moduleIds);
 
-      const lessonIds = (allLessonsInCourse || []).map((l) => l.id);
+      const lessonIds = (allLessonsInCourse || []).map((l: any) => l.id);
 
       const { count: completedLessons } = await supabase
         .from("user_progress")
@@ -79,7 +79,7 @@ export function useCurrentCourse() {
         .eq("completed", true)
         .in("lesson_id", lessonIds);
 
-      const completedSet = new Set((completedLessonIds || []).map((r) => r.lesson_id));
+      const completedSet = new Set((completedLessonIds || []).map((r: any) => r.lesson_id));
 
       const { data: orderedLessons } = await supabase
         .from("lessons")
@@ -88,15 +88,15 @@ export function useCurrentCourse() {
         .order("order", { ascending: true });
 
       // Ordenar por módulo e depois por order
-      const moduleOrderMap = new Map((allModules || []).map((m, i) => [m.id, i]));
-      const sorted = (orderedLessons || []).sort((a, b) => {
+      const moduleOrderMap = new Map<string, number>((allModules || []).map((m: any, i: number) => [m.id, i]));
+      const sorted = (orderedLessons || []).sort((a: any, b: any) => {
         const mA = moduleOrderMap.get(a.module_id) ?? 0;
         const mB = moduleOrderMap.get(b.module_id) ?? 0;
         if (mA !== mB) return mA - mB;
         return a.order - b.order;
       });
 
-      const nextLesson = sorted.find((l) => !completedSet.has(l.id));
+      const nextLesson = sorted.find((l: any) => !completedSet.has(l.id));
       const currentLessonTitle = nextLesson?.title || sorted[sorted.length - 1]?.title || "—";
 
       return {

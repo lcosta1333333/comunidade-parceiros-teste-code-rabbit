@@ -6,6 +6,7 @@ export const getPostDetail = async (postId: string, userId?: string): Promise<Po
     .from('posts')
     .select(`
       id, title, subtitle, body, author_name, author_id, created_at, image_url,
+      is_published, deleted_at, archived_at,
       course_id, lesson_id, course_title, lesson_title, video_url,
       profiles:author_id (name, avatar_url),
       comments (
@@ -15,9 +16,15 @@ export const getPostDetail = async (postId: string, userId?: string): Promise<Po
       likesCount:likes(count)
     `)
     .eq('id', postId)
+    .eq('is_published', true)
+    .is('deleted_at', null)
+    .is('archived_at', null)
     .single();
 
   if (error) {
+    if (error.code === 'PGRST116') {
+      throw new Error('POST_NOT_FOUND');
+    }
     throw new Error(error.message);
   }
 

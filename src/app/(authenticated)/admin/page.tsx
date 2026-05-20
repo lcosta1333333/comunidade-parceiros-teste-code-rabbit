@@ -165,7 +165,7 @@ export default function AdminDashboardPage() {
             </p>
             <div className="flex items-center gap-4">
               <div className="flex -space-x-3">
-                {[1,2,3].map(i => (
+                {[1,2,3].map((i: any) => (
                   <div key={i} className="w-10 h-10 rounded-full border-4 border-card bg-muted flex items-center justify-center text-10 font-bold">
                     User
                   </div>

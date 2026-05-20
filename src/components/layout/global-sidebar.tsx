@@ -123,7 +123,7 @@ export function GlobalSidebar() {
       .select("name, avatar_url")
       .eq("id", user.id)
       .single()
-      .then(({ data, error }) => {
+      .then(({ data, error }: any) => {
         clearTimeout(timeoutId);
         if (data) {
           setProfileName(data.name || "");

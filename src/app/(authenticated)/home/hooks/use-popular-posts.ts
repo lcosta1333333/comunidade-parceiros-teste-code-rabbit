@@ -21,28 +21,46 @@ export function usePopularPosts(limit = 3) {
     queryKey: ["home", "popular-posts", limit],
     queryFn: async (): Promise<HighlightPost[]> => {
       const { data: { user } } = await supabase.auth.getUser();
-      
+
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
       const { data, error } = await supabase
         .from("posts")
         .select(`
           id, title, author_id, author_name, created_at,
+          is_published, deleted_at, archived_at,
           profiles:author_id (name, avatar_url),
           comments:comments(count),
           likesCount:likes(count),
+          shares:shares(count),
           userLike:likes!left(id)
         `)
+        .eq("is_published", true)
+        .is("deleted_at", null)
+        .is("archived_at", null)
+        .gte("created_at", sevenDaysAgo.toISOString())
         .eq("userLike.user_id", user?.id)
         .order("created_at", { ascending: false })
         .limit(20);
 
       if (error) throw error;
 
-      // Mapear e ordenar por engajamento (likes + comments)
       const mapped = (data || []).map((post: any) => {
         const profile = Array.isArray(post.profiles) ? post.profiles[0] : post.profiles;
         const commentCount = post.comments?.[0]?.count || 0;
         const likesCount = post.likesCount?.[0]?.count || 0;
+        const sharesCount = post.shares?.[0]?.count || 0;
         const isLiked = !!post.userLike?.[0];
+
+        const engagementScore = likesCount + (commentCount * 1.5) + (sharesCount * 2);
+
+        const postDate = new Date(post.created_at);
+        const now = new Date();
+        const hoursSinceCreation = (now.getTime() - postDate.getTime()) / (1000 * 60 * 60);
+        const isRecent = hoursSinceCreation <= 24;
+
+        const adjustedScore = isRecent ? engagementScore * 1.1 : engagementScore;
 
         return {
           id: post.id,
@@ -55,18 +73,18 @@ export function usePopularPosts(limit = 3) {
           likes: likesCount,
           likesCount: likesCount,
           isLiked: isLiked,
-          shares: 0,
-          _engagement: commentCount + likesCount,
+          shares: sharesCount,
+          _engagement: adjustedScore,
         };
       });
 
-      // Ordenar por engajamento e retornar top N
       return mapped
-        .sort((a, b) => b._engagement - a._engagement)
+        .sort((a: any, b: any) => b._engagement - a._engagement)
         .slice(0, limit)
-        .map(({ _engagement, ...post }) => post);
+        .map(({ _engagement, ...post }: any) => post);
     },
-    staleTime: 1000 * 60 * 2,
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
   });
 }
 

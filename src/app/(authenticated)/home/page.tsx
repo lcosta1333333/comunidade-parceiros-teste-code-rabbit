@@ -70,6 +70,7 @@ export default function HomePage() {
                milestones={viewState.journey.milestones}
                buttonText={viewState.journey.nextStep.buttonText}
                config={viewState.journey.config}
+               nextStepType={viewState.journey.nextStep.type}
              />
            )}
         </div>

@@ -32,7 +32,7 @@ export const coursesApi = {
     if (error) throw error;
     
     // Transformar para um formato mais amigável
-    return (paths || []).map(p => ({
+    return (paths || []).map((p: any) => ({
       ...p,
       courses: p.path_courses
         .sort((a: any, b: any) => a.order - b.order)
@@ -61,7 +61,7 @@ export const coursesApi = {
     if (modulesRes.error) throw modulesRes.error;
 
     // Busca todas as aulas dos módulos
-    const moduleIds = modulesRes.data.map(m => m.id);
+    const moduleIds = modulesRes.data.map((m: any) => m.id);
     const lessonsRes = await supabase
       .from('lessons')
       .select('*')
@@ -71,7 +71,7 @@ export const coursesApi = {
     if (lessonsRes.error) throw lessonsRes.error;
 
     // Busca materiais das aulas
-    const lessonIds = lessonsRes.data.map(l => l.id);
+    const lessonIds = lessonsRes.data.map((l: any) => l.id);
     const { data: materials, error: materialsError } = await supabase
       .from('lesson_materials')
       .select('*')
@@ -80,11 +80,11 @@ export const coursesApi = {
     if (materialsError) throw materialsError;
 
     // Sort lessons correctly: by module index in modulesRes and then by order
-    const moduleOrderMap = new Map(modulesRes.data.map((m, index) => [m.id, index]));
-    const sortedLessons = [...(lessonsRes.data || [])].map(lesson => ({
+    const moduleOrderMap = new Map<string, number>(modulesRes.data.map((m: any, index: number) => [m.id, index]));
+    const sortedLessons = [...(lessonsRes.data || [])].map((lesson: any) => ({
       ...lesson,
-      materials: materials?.filter(m => m.lesson_id === lesson.id) || []
-    })).sort((a, b) => {
+      materials: materials?.filter((m: any) => m.lesson_id === lesson.id) || []
+    })).sort((a: any, b: any) => {
       const moduleAOrder = moduleOrderMap.get(a.module_id) ?? 0;
       const moduleBOrder = moduleOrderMap.get(b.module_id) ?? 0;
       

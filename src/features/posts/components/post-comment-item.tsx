@@ -112,7 +112,7 @@ export function PostCommentItem({ comment, postId }: PostCommentItemProps) {
           {/* RENDERING REPLIES (Recursive) */}
           {comment.replies && comment.replies.length > 0 && (
             <div className="mt-4 flex flex-col gap-4">
-              {comment.replies.map(reply => (
+              {comment.replies.map((reply: any) => (
                 <PostCommentItem key={reply.id} comment={reply} postId={postId} />
               ))}
             </div>
