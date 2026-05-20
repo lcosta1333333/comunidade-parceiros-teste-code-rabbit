@@ -8,18 +8,28 @@ if (typeof window !== 'undefined' && navigator.locks) {
   console.log("Supabase Client: navigator.locks disabled for stability.");
 }
 
-// Fallback to real Supabase instance during build-time prerendering (env vars are
-// only available at runtime on Vercel). The client won't be functional
-// during SSG, but all pages are behind auth and redirect anyway.
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://pcqnmwziazcqbqkagasw.supabase.co';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjcW5td3ppYXpjcWJxa2FnYXN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDMwNDAwMDAsImV4cCI6MTkwMzA2MDAwMH0.zI3Ck_1ZjXj5p1xX5v5Xj5Xj5Xj5Xj5Xj5Xj5Xj5Xj';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-export const supabase = createClient(
-  supabaseUrl,
-  supabaseAnonKey,
-  {
-    db: {
-      schema: process.env.NEXT_PUBLIC_SUPABASE_SCHEMA || 'public'
+let supabase: any = null;
+
+// Only create client if we have valid environment variables
+if (supabaseUrl && supabaseAnonKey) {
+  supabase = createClient(
+    supabaseUrl,
+    supabaseAnonKey,
+    {
+      db: {
+        schema: process.env.NEXT_PUBLIC_SUPABASE_SCHEMA || 'public'
+      }
     }
-  }
-);
+  );
+} else {
+  // Placeholder client for build-time - won't be used at runtime
+  supabase = {
+    from: () => ({ select: () => Promise.resolve({ data: null, error: null }) }),
+    auth: { getUser: () => Promise.resolve({ data: { user: null }, error: null }) },
+  };
+}
+
+export { supabase };
