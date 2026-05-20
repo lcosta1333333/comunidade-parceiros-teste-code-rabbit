@@ -375,12 +375,6 @@ export function PostComposer({
 
         <DialogFooter className="relative z-10 flex flex-row items-center justify-between gap-2 px-6 py-4 bg-background">
           <div className="flex items-center gap-4">
-            
-            <div className="hidden sm:flex items-center gap-2 text-11 font-bold tracking-tight text-muted-foreground opacity-60">
-               <span className="bg-muted px-1.5 py-0.5 rounded border border-border/40">M↓</span>
-               Markdown
-            </div>
-
             {!postIdToEdit && (
               <div className="flex items-center gap-1">
                 <input 

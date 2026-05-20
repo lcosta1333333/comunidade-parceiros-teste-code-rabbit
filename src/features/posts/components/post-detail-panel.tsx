@@ -82,11 +82,12 @@ export function PostDetailPanel({ postId, onClose }: PostDetailPanelProps) {
   const handleDelete = async () => {
     if (!renderPost) return;
     if (!confirm("Tem certeza que deseja deletar este post?")) return;
-    
+
     try {
       await deletePost(renderPost.id);
       toast.success("Post deletado com sucesso.");
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["home", "popular-posts"] });
       onClose();
     } catch {
       toast.error("Erro ao deletar post.");

@@ -7,8 +7,8 @@ export const useCreatePost = () => {
   return useMutation({
     mutationFn: createPost,
     onSuccess: () => {
-      // Invalida a query de posts para recarregar o feed com o novo post
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["home", "popular-posts"] });
     },
   });
 };
