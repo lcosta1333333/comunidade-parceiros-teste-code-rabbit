@@ -115,7 +115,7 @@ export default function AdminAnnouncementsPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-3 mb-1">
                   <h3 className="text-18 font-bold text-foreground truncate group-hover:text-primary transition-colors">{item.title}</h3>
-                  {new Date(item.start_at) > new Date() && (
+                  {item.start_at && new Date(item.start_at) > new Date() && (
                     <div className="px-2 py-1 bg-gray-200 text-gray-700 text-8 font-bold rounded-md whitespace-nowrap border border-gray-300">
                       Agendado
                     </div>

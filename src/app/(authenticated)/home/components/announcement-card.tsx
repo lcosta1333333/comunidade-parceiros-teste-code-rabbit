@@ -14,12 +14,14 @@ export interface Announcement {
   title: string;
   content?: string;
   type: AnnouncementType;
-  variant?: AnnouncementVariant; // Novo campo
+  variant?: AnnouncementVariant;
   icon?: string;
   cta_label?: string;
   cta_link?: string;
   is_dismissible: boolean;
   priority: number;
+  start_at?: string;
+  end_at?: string;
 }
 
 const TYPE_CONFIG = {
