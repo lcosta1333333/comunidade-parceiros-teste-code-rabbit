@@ -30,7 +30,7 @@ export default function CoursesPage() {
   // Filtrar cursos para "Continuar Assistindo"
   const continueWatching = allCourses
     .filter((c: Course & { progress_percentage?: number }) => (c.progress_percentage || 0) > 0 && (c.progress_percentage || 0) < 100)
-    .sort((a, b) => (b.progress_percentage || 0) - (a.progress_percentage || 0));
+    .sort((a: any, b: any) => (b.progress_percentage || 0) - (a.progress_percentage || 0));
 
   // Categorias únicas
   const categories = ["Todos", ...Array.from(new Set(allCourses.map(c => c.category).filter(Boolean)))];
