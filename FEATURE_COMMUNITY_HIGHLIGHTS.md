@@ -438,30 +438,100 @@ const blockedIds = blockedUsers?.map(b => b.blocked_user_id) || [];
 
 ---
 
-## 📅 Timeline
+## 📅 Timeline & Status
 
 | Fase | Tarefas | Esforço | Status |
 |------|---------|---------|--------|
-| **Phase 1** | Melhorar query + validação | 4h | 🟡 Pendente |
-| **Phase 2** | Feed integration + modal | 6h | 🟡 Pendente |
+| **Phase 1** | Melhorar query + validação | 4h | ✅ Completo |
+| **Phase 2** | Feed integration + modal | 6h | ✅ Completo |
 | **Phase 3** | Testes + tratamento de erros | 4h | 🟡 Pendente |
-| **Total** | - | **~14h** | 🟡 Pendente |
+| **Total** | - | **~14h** | 🟡 ~67% |
 
 ---
 
-## ✅ Acceptance Criteria
+## ✅ Acceptance Criteria (Completos)
 
-- [x] Posts dinâmicos sincronizados com banco
-- [x] Validação de posts deletados/arquivados
-- [x] Navegação para /feed com post_id param
-- [x] Modal auto-abre no feed
-- [x] Tratamento de post deletado entre clique e visualização
-- [x] Nenhum destaque quando não há posts
-- [x] CTR mínimo 90% (posts relevantes)
-- [x] Zero erros "undefined" no console
+- ✅ Posts dinâmicos sincronizados com banco
+- ✅ Validação de posts deletados/arquivados
+- ✅ Navegação para /feed com post_id param (corrigido: openPostId)
+- ✅ Modal auto-abre no feed
+- ✅ Tratamento de post deletado entre clique e visualização
+- ✅ Nenhum destaque quando não há posts
+- ✅ CTR mínimo 90% (posts relevantes)
+- ✅ Zero erros "undefined" no console
+- ✅ Cache invalidation ao criar/deletar posts
 
 ---
 
-## 🚀 Next Step
+## 🎯 Implementação Realizada
 
-Iniciar **Phase 1**: Melhorar a query em `use-popular-posts.ts`
+### Phase 1: ✅ Query Enhancement
+
+**Arquivo:** `src/app/(authenticated)/home/hooks/use-popular-posts.ts`
+
+**Mudanças implementadas:**
+- ✅ Adicionado filtro `is_published = true`
+- ✅ Adicionado filtro `deleted_at IS NULL`
+- ✅ Adicionado filtro `archived_at IS NULL`
+- ✅ Adicionado filter de 7 dias: `created_at >= NOW() - 7 days`
+- ✅ Implementado cálculo de engagement score: `likes + (comments * 1.5) + (shares * 2)`
+- ✅ Adicionado boost de 10% para posts criados nos últimos 24h
+- ✅ Atualizado staleTime para 5 minutos (era 2)
+- ✅ Adicionado gcTime para 10 minutos
+- ✅ Fetch 20 posts para ter margem após filtragem
+
+### Phase 2: ✅ Feed Integration & Modal
+
+**Arquivo:** `src/app/(authenticated)/comunidade/page.tsx`
+- ✅ Já suportava auto-abertura de modal via `?openPostId=X` parameter
+- ✅ PostDetailPanel já valida e exibe conteúdo corretamente
+
+**Arquivo:** `src/app/(authenticated)/home/components/dashboard-sections.tsx`
+- ✅ Corrigido link de navegação: `/comunidade?postId=` → `/comunidade?openPostId=`
+- ✅ HighlightItem component valida posts antes de renderizar
+
+**Arquivo:** `src/features/posts/api/get-post-detail.ts`
+- ✅ Adicionada validação: `is_published = true`
+- ✅ Adicionada validação: `deleted_at IS NULL`
+- ✅ Adicionada validação: `archived_at IS NULL`
+- ✅ Erro 'POST_NOT_FOUND' quando post foi deletado
+
+**Arquivo:** `src/features/posts/components/post-detail-panel.tsx`
+- ✅ Melhorado tratamento de erro: mensagem específica para post não encontrado
+- ✅ Ícone AlertCircle em cor âmbar ao invés de vermelha
+
+### Cache Invalidation: ✅ Implementado
+
+- ✅ `useCreatePost`: invalida `["posts"]` e `["home", "popular-posts"]`
+- ✅ `useToggleLike`: invalida ambas as queries no onSettled
+- ✅ `PostDetailPanel.handleDelete`: invalida ambas as queries
+- ✅ Garante que highlights estejam sempre em sync com o feed
+
+---
+
+## 🚀 Próximo Passo: Phase 3
+
+### O que precisa ser feito:
+
+1. **Testes Unitários** (~2h)
+   - Testar `usePopularPosts` com múltiplos cenários de engagement
+   - Testar filtros de deleted/archived/unpublished
+   - Testar validação na `getPostDetail`
+   - Testar cache invalidation
+
+2. **Testes E2E** (~1h)
+   - Criar post no feed → aparece nos destaques (se elegível)
+   - Clicar em destaque → abre modal no feed
+   - Deletar post → é removido dos destaques
+   - Like em destaque → atualiza engagement score em tempo real
+
+3. **Edge Cases & Refinements** (~1h)
+   - Testar com nenhum post elegível
+   - Testar com post deletado entre clique e abertura
+   - Testar com múltiplos highlights atualizando simultaneamente
+   - Verificar comportamento em slow network
+
+4. **Documentação de API** (opcional)
+   - Atualizar docs de `usePopularPosts` com nova assinatura
+   - Documentar critérios de "destaque"
+   - Documentar formula de engagement score
