@@ -10,6 +10,7 @@ export interface HighlightPost {
   comments: number;
   likes: number;
   shares: number;
+  isLatestFallback?: boolean;
 }
 
 /**
@@ -25,7 +26,8 @@ export function usePopularPosts(limit = 3) {
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-      const { data, error } = await supabase
+      // Buscar posts dos últimos 7 dias (posts elegíveis para destaque)
+      const { data: sevenDaysPosts, error: sevenDaysError } = await supabase
         .from("posts")
         .select(`
           id, title, author_id, author_name, created_at,
@@ -42,14 +44,12 @@ export function usePopularPosts(limit = 3) {
         .order("created_at", { ascending: false })
         .limit(20);
 
-      if (error) {
-        console.error("❌ usePopularPosts error:", error);
-        throw error;
+      if (sevenDaysError) {
+        console.error("❌ usePopularPosts error:", sevenDaysError);
+        throw sevenDaysError;
       }
 
-      console.log("✅ usePopularPosts fetched:", data?.length || 0, "posts");
-
-      const mapped = (data || []).map((post: any) => {
+      const mapped = (sevenDaysPosts || []).map((post: any) => {
         const profile = Array.isArray(post.profiles) ? post.profiles[0] : post.profiles;
         const commentCount = post.comments?.[0]?.count || 0;
         const likesCount = post.likesCount?.[0]?.count || 0;
@@ -80,10 +80,63 @@ export function usePopularPosts(limit = 3) {
         };
       });
 
-      return mapped
-        .sort((a: any, b: any) => b._engagement - a._engagement)
-        .slice(0, limit)
-        .map(({ _engagement, ...post }: any) => post);
+      // Se houver posts elegíveis, retornar ordenados por engagement
+      const sorted = mapped.sort((a: any, b: any) => b._engagement - a._engagement);
+
+      if (sorted.length > 0) {
+        console.log("✅ usePopularPosts: returning", Math.min(sorted.length, limit), "highlight posts");
+        return sorted
+          .slice(0, limit)
+          .map(({ _engagement, ...post }: any) => post);
+      }
+
+      // Se nenhum post elegível, buscar os 3 últimos posts publicados
+      console.log("⚠️ usePopularPosts: No highlights available, fetching latest posts instead");
+      const { data: latestPosts, error: latestError } = await supabase
+        .from("posts")
+        .select(`
+          id, title, author_id, author_name, created_at,
+          is_published, deleted_at, archived_at,
+          profiles:author_id (name, avatar_url),
+          comments:comments(count),
+          likesCount:likes(count),
+          shares:shares(count)
+        `)
+        .eq("is_published", true)
+        .is("deleted_at", null)
+        .is("archived_at", null)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (latestError) {
+        console.error("❌ usePopularPosts latest posts error:", latestError);
+        throw latestError;
+      }
+
+      const mappedLatest = (latestPosts || []).map((post: any) => {
+        const profile = Array.isArray(post.profiles) ? post.profiles[0] : post.profiles;
+        const commentCount = post.comments?.[0]?.count || 0;
+        const likesCount = post.likesCount?.[0]?.count || 0;
+        const sharesCount = post.shares?.[0]?.count || 0;
+
+        return {
+          id: post.id,
+          author: profile?.name || post.author_name || "Anônimo",
+          author_id: post.author_id,
+          title: post.title,
+          avatar: profile?.avatar_url || undefined,
+          time: formatRelativeTime(post.created_at),
+          comments: commentCount,
+          likes: likesCount,
+          likesCount: likesCount,
+          isLiked: false,
+          shares: sharesCount,
+          isLatestFallback: true,
+        };
+      });
+
+      console.log("✅ usePopularPosts: returning", mappedLatest.length, "latest posts (fallback)");
+      return mappedLatest;
     },
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 10,

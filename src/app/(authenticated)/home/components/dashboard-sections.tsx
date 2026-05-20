@@ -431,10 +431,19 @@ function HighlightItem({ post }: { post: any }) {
 }
 
 export function CommunityHighlightsSection({ posts }: { posts: any[] }) {
+  const isFallback = posts?.length > 0 && posts.every((p: any) => p.isLatestFallback);
+
   return (
     <section className="flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-700 delay-100 h-full">
       <h2 className="text-12 font-bold text-muted-foreground tracking-tight px-1">
-        <CMSLabel id="home.section.highlights" fallback="Destaques da Comunidade" />
+        {isFallback ? (
+          <>
+            <CMSLabel id="home.section.highlights" fallback="Últimas Publicações" />
+            <span className="text-10 font-medium ml-2 text-muted-foreground/60">(sem destaques)</span>
+          </>
+        ) : (
+          <CMSLabel id="home.section.highlights" fallback="Destaques da Comunidade" />
+        )}
       </h2>
       <div className="flex flex-col divide-y divide-border border rounded-2xl bg-card shadow-sm overflow-hidden flex-1">
         {posts?.length > 0 ? (
@@ -443,7 +452,7 @@ export function CommunityHighlightsSection({ posts }: { posts: any[] }) {
           ))
         ) : (
           <div className="p-8 text-center text-muted-foreground text-12">
-            Nenhum destaque no momento
+            Nenhuma publicação no momento
           </div>
         )}
       </div>
