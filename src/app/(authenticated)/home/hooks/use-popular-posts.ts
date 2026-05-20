@@ -33,25 +33,27 @@ export function usePopularPosts(limit = 3) {
           profiles:author_id (name, avatar_url),
           comments:comments(count),
           likesCount:likes(count),
-          shares:shares(count),
-          userLike:likes!left(id)
+          shares:shares(count)
         `)
         .eq("is_published", true)
         .is("deleted_at", null)
         .is("archived_at", null)
         .gte("created_at", sevenDaysAgo.toISOString())
-        .eq("userLike.user_id", user?.id)
         .order("created_at", { ascending: false })
         .limit(20);
 
-      if (error) throw error;
+      if (error) {
+        console.error("❌ usePopularPosts error:", error);
+        throw error;
+      }
+
+      console.log("✅ usePopularPosts fetched:", data?.length || 0, "posts");
 
       const mapped = (data || []).map((post: any) => {
         const profile = Array.isArray(post.profiles) ? post.profiles[0] : post.profiles;
         const commentCount = post.comments?.[0]?.count || 0;
         const likesCount = post.likesCount?.[0]?.count || 0;
         const sharesCount = post.shares?.[0]?.count || 0;
-        const isLiked = !!post.userLike?.[0];
 
         const engagementScore = likesCount + (commentCount * 1.5) + (sharesCount * 2);
 
@@ -72,7 +74,7 @@ export function usePopularPosts(limit = 3) {
           comments: commentCount,
           likes: likesCount,
           likesCount: likesCount,
-          isLiked: isLiked,
+          isLiked: false,
           shares: sharesCount,
           _engagement: adjustedScore,
         };

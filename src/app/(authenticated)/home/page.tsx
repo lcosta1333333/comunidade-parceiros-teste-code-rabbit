@@ -92,7 +92,7 @@ export default function HomePage() {
       {/* Social & Content Feed */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-12">
         <div className="w-full min-w-0">
-           {popularPosts.length > 0 && <CommunityHighlightsSection posts={popularPosts} />}
+           <CommunityHighlightsSection posts={popularPosts} />
         </div>
         <div className="w-full min-w-0">
            {recommendedCourses.length > 0 && <RecommendationsSection courses={recommendedCourses} />}
