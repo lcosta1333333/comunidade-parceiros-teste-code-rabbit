@@ -6,7 +6,8 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 async function main() {
   const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    auth: { persistSession: false }
+    auth: { persistSession: false },
+    realtime: { transport: {} }
   });
 
   const bucketName = 'feed_posts';
