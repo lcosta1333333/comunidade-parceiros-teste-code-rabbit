@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS public.path_courses (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   path_id uuid REFERENCES public.learning_paths(id) ON DELETE CASCADE NOT NULL,
   course_id uuid REFERENCES public.courses(id) ON DELETE CASCADE NOT NULL,
-  order integer DEFAULT 0 NOT NULL,
+  sequence integer DEFAULT 0 NOT NULL,
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
   UNIQUE(path_id, course_id)
 );

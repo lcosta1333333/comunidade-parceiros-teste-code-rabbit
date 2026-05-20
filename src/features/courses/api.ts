@@ -23,19 +23,20 @@ export const coursesApi = {
       .select(`
         *,
         path_courses (
-          order,
+          sequence,
           course:courses (*)
         )
       `)
+      .eq('is_published', true)
       .order('created_at', { ascending: true });
 
     if (error) throw error;
-    
+
     // Transformar para um formato mais amigável
     return (paths || []).map((p: any) => ({
       ...p,
       courses: p.path_courses
-        .sort((a: any, b: any) => a.order - b.order)
+        .sort((a: any, b: any) => a.sequence - b.sequence)
         .map((pc: any) => pc.course)
     }));
   },
@@ -70,24 +71,15 @@ export const coursesApi = {
 
     if (lessonsRes.error) throw lessonsRes.error;
 
-    // Busca materiais das aulas
-    const lessonIds = lessonsRes.data.map((l: any) => l.id);
-    const { data: materials, error: materialsError } = await supabase
-      .from('lesson_materials')
-      .select('*')
-      .in('lesson_id', lessonIds);
-
-    if (materialsError) throw materialsError;
-
     // Sort lessons correctly: by module index in modulesRes and then by order
     const moduleOrderMap = new Map<string, number>(modulesRes.data.map((m: any, index: number) => [m.id, index]));
     const sortedLessons = [...(lessonsRes.data || [])].map((lesson: any) => ({
       ...lesson,
-      materials: materials?.filter((m: any) => m.lesson_id === lesson.id) || []
+      materials: [] // TODO: fetch materials when table RLS is fixed
     })).sort((a: any, b: any) => {
       const moduleAOrder = moduleOrderMap.get(a.module_id) ?? 0;
       const moduleBOrder = moduleOrderMap.get(b.module_id) ?? 0;
-      
+
       if (moduleAOrder !== moduleBOrder) {
         return moduleAOrder - moduleBOrder;
       }

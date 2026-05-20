@@ -15,7 +15,7 @@ import {
   ExternalLink,
   ChevronRight
 } from "lucide-react";
-import { useAnnouncements } from "../../home/hooks/use-announcements";
+import { useAdminAnnouncements } from "./hooks/use-admin-announcements";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -30,7 +30,7 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 export default function AdminAnnouncementsPage() {
-  const { data: announcements, refetch, isLoading } = useAnnouncements();
+  const { data: announcements, refetch, isLoading } = useAdminAnnouncements();
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<any>(null);

@@ -73,21 +73,23 @@ export default function LessonPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Mobile Sidebar (Opcional: podemos adicionar um toggle mobile aqui se necessário) */}
-      <div className="lg:hidden mb-4">
-        {/* Aqui poderíamos renderizar o CourseSidebar em um Disclosure ou Sheet no mobile */}
-      </div>
+    <div className="px-6 lg:px-[88px] pt-12 pb-12">
+      <div className="flex flex-col gap-8">
+        {/* Mobile Sidebar (Opcional: podemos adicionar um toggle mobile aqui se necessário) */}
+        <div className="lg:hidden mb-4">
+          {/* Aqui poderíamos renderizar o CourseSidebar em um Disclosure ou Sheet no mobile */}
+        </div>
 
-      <LessonPlayer
-        userId={user?.id || ""}
-        courseId={courseId}
-        courseTitle={courseData.course.title}
-        lesson={currentLesson}
-        progress={progress || []}
-        nextLessonId={nextLessonId}
-        prevLessonId={prevLessonId}
-      />
+        <LessonPlayer
+          userId={user?.id || ""}
+          courseId={courseId}
+          courseTitle={courseData.course.title}
+          lesson={currentLesson}
+          progress={progress || []}
+          nextLessonId={nextLessonId}
+          prevLessonId={prevLessonId}
+        />
+      </div>
     </div>
   );
 }

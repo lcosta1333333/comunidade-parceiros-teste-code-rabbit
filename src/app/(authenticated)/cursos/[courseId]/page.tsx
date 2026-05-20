@@ -27,8 +27,8 @@ export default function CourseDetailPage() {
       <div className="flex flex-col items-center justify-center h-64 gap-md text-center">
         <h2 className="text-24 font-bold text-foreground">Curso não encontrado</h2>
         <p className="text-muted-foreground mb-md">O curso que você está procurando não existe ou não está mais disponível.</p>
-        <button 
-          onClick={() => router.push('/cursos')} 
+        <button
+          onClick={() => router.push('/cursos')}
           className="px-xl py-s bg-primary text-primary-foreground rounded-m font-bold hover:bg-primary/90 transition-all"
         >
           Voltar para a lista de cursos
@@ -47,7 +47,8 @@ export default function CourseDetailPage() {
 
 
   return (
-    <div className="flex flex-col gap-2xl max-w-5xl mx-auto pb-2xl">
+    <div className="px-6 lg:px-[88px] pt-12 pb-12">
+      <div className="flex flex-col gap-2xl max-w-5xl mx-auto">
       {/* Hero Section */}
       <header className="bg-card border border-border/40 p-2xl rounded-l shadow-sm flex flex-col md:flex-row gap-2xl items-start">
         <div className="w-20 h-20 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -61,13 +62,13 @@ export default function CourseDetailPage() {
             <div className="flex flex-col gap-xs mt-md">
               <div className="flex items-center justify-between text-14">
                 <span className="text-muted-foreground">
-                  <span className="font-bold text-foreground">{completedCount}</span> de 
+                  <span className="font-bold text-foreground">{completedCount}</span> de
                   <span className="font-bold text-foreground"> {totalLessons}</span> aulas concluídas
                 </span>
                 <span className="font-bold text-primary">{progressPercentage}%</span>
               </div>
               <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                <div 
+                <div
                   className="h-full bg-primary transition-all duration-700 ease-out"
                   style={{ width: `${progressPercentage}%` }}
                 />
@@ -75,7 +76,7 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="flex items-center gap-lg mt-md">
-              <button 
+              <button
                 onClick={() => firstLessonId && router.push(`/cursos/${courseId}/aulas/${firstLessonId}`)}
                 disabled={!firstLessonId}
                 className="flex items-center gap-sm px-2xl py-md bg-primary text-primary-foreground font-bold rounded-m hover:bg-primary/90 transition-all shadow-md group"
@@ -97,7 +98,7 @@ export default function CourseDetailPage() {
       {/* Conteúdo */}
       <div className="flex flex-col gap-xl">
         <h2 className="text-24 font-bold text-foreground tracking-tight">Conteúdo do treinamento</h2>
-        
+
         <div className="flex flex-col gap-md">
           {courseData.modules.map((module) => (
             <div key={module.id} className="bg-card border border-border/40 rounded-l shadow-sm overflow-hidden">
@@ -133,6 +134,7 @@ export default function CourseDetailPage() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );
