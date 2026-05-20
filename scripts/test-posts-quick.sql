@@ -1,11 +1,11 @@
 -- Criar perfil (se não existir)
-INSERT INTO public.profiles (id, name, avatar_url, created_at, updated_at)
-SELECT auth.uid(), 'User Test', 'https://api.dicebear.com/7.x/avataaars/svg?seed=test', now(), now()
+INSERT INTO public.profiles (id, name, avatar_url, created_at)
+SELECT auth.uid(), 'User Test', 'https://api.dicebear.com/7.x/avataaars/svg?seed=test', now()
 WHERE NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid())
 ON CONFLICT DO NOTHING;
 
 -- Inserir 3 posts de teste com engagement
-INSERT INTO public.posts (id, title, author_id, author_name, content, is_published, created_at, updated_at)
+INSERT INTO public.posts (id, title, author_id, author_name, content, is_published, created_at)
 VALUES
 (
   'post-' || gen_random_uuid()::text,
@@ -14,8 +14,7 @@ VALUES
   'User Test',
   '# Dica Prática\n\n1. Postar em horários certos\n2. Usar chamadas para ação\n3. Responder rápido\n\nQual é sua melhor dica?',
   true,
-  now() - interval '2 days',
-  now()
+  now() - interval '2 days'
 ),
 (
   'post-' || gen_random_uuid()::text,
@@ -24,8 +23,7 @@ VALUES
   'User Test',
   '# Case de Sucesso\n\nCriei um produto em 2 semanas e vendi para 15 pessoas.\n\n**Resultado:** $450 em receita\n\nVocê quer começar um projeto digital também?',
   true,
-  now() - interval '1 day',
-  now()
+  now() - interval '1 day'
 ),
 (
   'post-' || gen_random_uuid()::text,
@@ -34,8 +32,7 @@ VALUES
   'User Test',
   '# Descobri uma Ferramenta Incrível\n\n**O que é:** Um plugin que usa ChatGPT para gerar conteúdo\n\n**Preço:** $29/mês\n\n**Link:** www.exemplo.com/ferramentas',
   true,
-  now() - interval '12 hours',
-  now()
+  now() - interval '12 hours'
 );
 
 -- Adicionar likes aos posts para criar engagement
