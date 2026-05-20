@@ -151,7 +151,7 @@ export default function AdminCoursesPage() {
                 </tr>
               ))
             ) : (courses || []).length > 0 ? (
-              courses?.map(course => (
+              courses?.map((course: Course) => (
                 <tr key={course.id} className="hover:bg-muted/20 transition-colors group">
                   <td className="px-xl py-xl text-center">
                     <span className="text-12 font-bold text-muted-foreground opacity-40 group-hover:opacity-100 transition-opacity">
