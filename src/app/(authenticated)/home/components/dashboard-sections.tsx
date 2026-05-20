@@ -7,7 +7,6 @@ import {
   Play, 
   MessageCircle, 
   Heart, 
-  Share2, 
   ArrowRight, 
   BookOpen, 
   Check, 
@@ -415,10 +414,6 @@ function HighlightItem({ post }: { post: any }) {
                 <Heart className={cn("w-3.5 h-3.5", post.isLiked && "fill-current")} />
                 <span>{post.likesCount}</span>
               </button>
-              <div className="flex items-center gap-1.5 text-muted-foreground text-12">
-                <Share2 className="w-3.5 h-3.5" />
-                <span>{post.shares}</span>
-              </div>
             </div>
           </div>
           <div className="flex items-center shrink-0">

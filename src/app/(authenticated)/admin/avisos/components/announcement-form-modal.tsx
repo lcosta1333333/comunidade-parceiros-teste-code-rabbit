@@ -50,7 +50,10 @@ export function AnnouncementFormModal({ open, onOpenChange, announcement, onSucc
     is_dismissible: true,
     priority: 1,
     target_role: "all",
+    start_at: "",
+    end_at: "",
   });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isEditing = !!announcement;
 
@@ -67,8 +70,11 @@ export function AnnouncementFormModal({ open, onOpenChange, announcement, onSucc
         is_dismissible: announcement.is_dismissible,
         priority: announcement.priority,
         target_role: announcement.target_role || "all",
+        start_at: announcement.start_at ? announcement.start_at.split('T')[0] : "",
+        end_at: announcement.end_at ? announcement.end_at.split('T')[0] : "",
       });
     } else {
+      const today = new Date().toISOString().split('T')[0];
       setFormData({
         title: "",
         content: "",
@@ -80,26 +86,63 @@ export function AnnouncementFormModal({ open, onOpenChange, announcement, onSucc
         is_dismissible: true,
         priority: 1,
         target_role: "all",
+        start_at: today,
+        end_at: "",
       });
     }
+    setErrors({});
   }, [announcement, open]);
+
+  const validateDates = (): boolean => {
+    const newErrors: Record<string, string> = {};
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!formData.start_at) {
+      newErrors.start_at = "Data de início é obrigatória";
+    } else if (formData.start_at < today && !isEditing) {
+      newErrors.start_at = "Data de início não pode ser no passado";
+    }
+
+    if (!formData.end_at) {
+      newErrors.end_at = "Data de fim é obrigatória";
+    } else if (formData.start_at && formData.end_at < formData.start_at) {
+      newErrors.end_at = "Data de fim deve ser após a data de início";
+    } else if (formData.start_at && formData.end_at) {
+      const startDate = new Date(formData.start_at);
+      const endDate = new Date(formData.end_at);
+      const diffDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays > 30) {
+        // Warning only, não bloqueia
+        console.warn(`Aviso longo: ${diffDays} dias. Considere dividir em partes.`);
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title) return;
+    if (!formData.title || !validateDates()) return;
 
     setLoading(true);
     try {
+      const dataToSave = {
+        ...formData,
+        start_at: formData.start_at ? new Date(formData.start_at).toISOString() : new Date().toISOString(),
+        end_at: formData.end_at ? new Date(formData.end_at).toISOString() : null,
+      };
+
       if (isEditing) {
         const { error } = await supabase
           .from("announcements")
-          .update(formData)
+          .update(dataToSave)
           .eq("id", announcement.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("announcements")
-          .insert([formData]);
+          .insert([dataToSave]);
         if (error) throw error;
       }
       onSuccess();
@@ -152,6 +195,42 @@ export function AnnouncementFormModal({ open, onOpenChange, announcement, onSucc
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                 />
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* 2. DATAS */}
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold leading-none tracking-tight">Data de Início</label>
+                  <input
+                    type="date"
+                    value={formData.start_at}
+                    onChange={(e) => setFormData({ ...formData, start_at: e.target.value })}
+                    min={new Date().toISOString().split('T')[0]}
+                    className={cn(
+                      "flex h-10 w-full rounded-md border bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all",
+                      errors.start_at ? "border-red-500 ring-2 ring-red-500/20" : "border-input"
+                    )}
+                  />
+                  {errors.start_at && <p className="text-xs text-red-500">{errors.start_at}</p>}
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold leading-none tracking-tight">Data de Fim</label>
+                  <input
+                    type="date"
+                    value={formData.end_at}
+                    onChange={(e) => setFormData({ ...formData, end_at: e.target.value })}
+                    min={formData.start_at || new Date().toISOString().split('T')[0]}
+                    className={cn(
+                      "flex h-10 w-full rounded-md border bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all",
+                      errors.end_at ? "border-red-500 ring-2 ring-red-500/20" : "border-input"
+                    )}
+                  />
+                  {errors.end_at && <p className="text-xs text-red-500">{errors.end_at}</p>}
+                </div>
               </div>
             </div>
 

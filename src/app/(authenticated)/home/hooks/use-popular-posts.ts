@@ -9,7 +9,6 @@ export interface HighlightPost {
   time: string;
   comments: number;
   likes: number;
-  shares: number;
   isLatestFallback?: boolean;
 }
 
@@ -31,15 +30,10 @@ export function usePopularPosts(limit = 3) {
         .from("posts")
         .select(`
           id, title, author_id, author_name, created_at,
-          is_published, deleted_at, archived_at,
           profiles:author_id (name, avatar_url),
           comments:comments(count),
-          likesCount:likes(count),
-          shares:shares(count)
+          likesCount:likes(count)
         `)
-        .eq("is_published", true)
-        .is("deleted_at", null)
-        .is("archived_at", null)
         .gte("created_at", sevenDaysAgo.toISOString())
         .order("created_at", { ascending: false })
         .limit(20);
@@ -53,9 +47,8 @@ export function usePopularPosts(limit = 3) {
         const profile = Array.isArray(post.profiles) ? post.profiles[0] : post.profiles;
         const commentCount = post.comments?.[0]?.count || 0;
         const likesCount = post.likesCount?.[0]?.count || 0;
-        const sharesCount = post.shares?.[0]?.count || 0;
 
-        const engagementScore = likesCount + (commentCount * 1.5) + (sharesCount * 2);
+        const engagementScore = likesCount + (commentCount * 1.5);
 
         const postDate = new Date(post.created_at);
         const now = new Date();
@@ -75,7 +68,6 @@ export function usePopularPosts(limit = 3) {
           likes: likesCount,
           likesCount: likesCount,
           isLiked: false,
-          shares: sharesCount,
           _engagement: adjustedScore,
         };
       });
@@ -96,15 +88,10 @@ export function usePopularPosts(limit = 3) {
         .from("posts")
         .select(`
           id, title, author_id, author_name, created_at,
-          is_published, deleted_at, archived_at,
           profiles:author_id (name, avatar_url),
           comments:comments(count),
-          likesCount:likes(count),
-          shares:shares(count)
+          likesCount:likes(count)
         `)
-        .eq("is_published", true)
-        .is("deleted_at", null)
-        .is("archived_at", null)
         .order("created_at", { ascending: false })
         .limit(limit);
 
@@ -117,7 +104,6 @@ export function usePopularPosts(limit = 3) {
         const profile = Array.isArray(post.profiles) ? post.profiles[0] : post.profiles;
         const commentCount = post.comments?.[0]?.count || 0;
         const likesCount = post.likesCount?.[0]?.count || 0;
-        const sharesCount = post.shares?.[0]?.count || 0;
 
         return {
           id: post.id,
@@ -130,7 +116,6 @@ export function usePopularPosts(limit = 3) {
           likes: likesCount,
           likesCount: likesCount,
           isLiked: false,
-          shares: sharesCount,
           isLatestFallback: true,
         };
       });

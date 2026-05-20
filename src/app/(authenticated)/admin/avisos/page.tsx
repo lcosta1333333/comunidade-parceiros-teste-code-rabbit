@@ -113,7 +113,14 @@ export default function AdminAnnouncementsPage() {
 
               {/* Content Info */}
               <div className="flex-1 min-w-0">
-                <h3 className="text-18 font-bold text-foreground truncate group-hover:text-primary transition-colors">{item.title}</h3>
+                <div className="flex items-center gap-3 mb-1">
+                  <h3 className="text-18 font-bold text-foreground truncate group-hover:text-primary transition-colors">{item.title}</h3>
+                  {new Date(item.start_at) > new Date() && (
+                    <div className="px-2 py-1 bg-gray-200 text-gray-700 text-8 font-bold rounded-md whitespace-nowrap border border-gray-300">
+                      Agendado
+                    </div>
+                  )}
+                </div>
                 <p className="text-14 text-muted-foreground line-clamp-1 mt-0.5 font-medium">{item.content || "Sem descrição"}</p>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-4 text-12 font-bold text-muted-foreground/60 uppercase tracking-wide">
                   <div className="flex items-center gap-1.5 whitespace-nowrap">
@@ -122,7 +129,19 @@ export default function AdminAnnouncementsPage() {
                   </div>
                   <div className="flex items-center gap-1.5 whitespace-nowrap">
                     <Calendar className="w-3.5 h-3.5" />
-                    Expira: <span className="text-foreground">30/04/2026</span>
+                    {item.start_at && (
+                      <>
+                        Início: <span className="text-foreground">{new Date(item.start_at).toLocaleDateString('pt-BR')}</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5 whitespace-nowrap">
+                    <Calendar className="w-3.5 h-3.5" />
+                    {item.end_at && (
+                      <>
+                        Fim: <span className="text-foreground">{new Date(item.end_at).toLocaleDateString('pt-BR')}</span>
+                      </>
+                    )}
                   </div>
                   {item.cta_label && (
                     <div className="flex items-center gap-1.5 whitespace-nowrap">
