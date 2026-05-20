@@ -165,6 +165,16 @@ export function PostComposer({
         try {
           console.log("Otimizando imagem antes do upload...");
           const optimizedBlob = await optimizeImage(imageFile, 1200);
+
+          // Validações do blob otimizado
+          if (optimizedBlob.size === 0) {
+            throw new Error("Otimização gerou arquivo vazio - imagem inválida?");
+          }
+          if (optimizedBlob.size > 5 * 1024 * 1024) {
+            throw new Error(`Imagem otimizada ainda > 5MB (${Math.round(optimizedBlob.size / 1024 / 1024)}MB)`);
+          }
+
+          console.log(`Imagem otimizada: ${Math.round(optimizedBlob.size / 1024)}KB`);
           const optimizedFile = new File([optimizedBlob], imageFile.name, { type: "image/jpeg" });
 
           const fileExt = "jpg";
@@ -179,11 +189,32 @@ export function PostComposer({
             .upload(fileName, optimizedFile);
 
           if (uploadError) {
-            console.error("Erro no Storage:", uploadError);
-            toast.error("Erro ao subir imagem", {
-              description: `Verifique o bucket '${bucketName}'.`
+            console.error("Erro no Storage:", {
+              message: uploadError.message,
+              statusCode: (uploadError as any).statusCode,
+              bucket: bucketName
             });
+
+            // Mensagens de erro mais específicas
+            if ((uploadError as any).statusCode === 404) {
+              toast.error("Bucket de storage não encontrado", {
+                description: `Verifique se o bucket '${bucketName}' existe no Supabase Storage.`
+              });
+            } else if ((uploadError as any).statusCode === 403) {
+              toast.error("Sem permissão para fazer upload", {
+                description: "Verifique as políticas RLS do bucket de storage."
+              });
+            } else {
+              toast.error("Erro ao subir imagem", {
+                description: uploadError.message || `Verifique o bucket '${bucketName}'.`
+              });
+            }
             throw uploadError;
+          }
+
+          // Validação extra: verificar se upload retornou dados válidos
+          if (!uploadData || !uploadData.path) {
+            throw new Error("Upload realizado mas não retornou caminho do arquivo");
           }
 
           const { data: { publicUrl } } = supabase.storage
