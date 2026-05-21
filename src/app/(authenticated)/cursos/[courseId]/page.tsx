@@ -47,7 +47,7 @@ export default function CourseDetailPage() {
 
 
   return (
-    <div className="px-6 lg:px-[88px] pt-12 pb-12">
+    <div className="px-6 lg:px-[88px] pt-4 md:pt-8 pb-10 md:pb-12">
       <div className="flex flex-col gap-2xl max-w-5xl mx-auto">
       {/* Hero Section */}
       <header className="bg-card border border-border/40 p-2xl rounded-l shadow-sm flex flex-col md:flex-row gap-2xl items-start">
