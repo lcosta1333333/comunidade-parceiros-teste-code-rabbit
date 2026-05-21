@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { 
@@ -14,7 +14,7 @@ import {
   Star,
   Sparkles
 } from "lucide-react";
-import type { Milestone, UserLevel, HomeJourneyConfig, ActiveCampaign } from "../utils/home-logic";
+import type { Milestone, UserLevel, HomeJourneyConfig, ActiveCampaign, NextStepType } from "../utils/home-logic";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CMSLabel } from "@/components/shared/cms-label";
 import { CampaignDetailsModal } from "@/features/campaigns/components/campaign-details-modal";
@@ -198,7 +198,8 @@ export function JourneyCard({
   buttonText, 
   onClick,
   config,
-  nextStepType
+  nextStepType,
+  activeCampaign
 }: { 
   progress?: number;
   milestones: Milestone[];
@@ -206,6 +207,7 @@ export function JourneyCard({
   onClick?: () => void;
   config?: HomeJourneyConfig;
   nextStepType?: NextStepType;
+  activeCampaign?: ActiveCampaign;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const hasProgress = progress !== undefined;
@@ -356,11 +358,13 @@ export function JourneyCard({
         </div>
       </div>
 
-      <CampaignDetailsModal 
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        campaign={activeCampaign}
-      />
+      {activeCampaign && (
+        <CampaignDetailsModal 
+          open={isModalOpen}
+          onOpenChange={setIsModalOpen}
+          campaign={activeCampaign}
+        />
+      )}
     </section>
   );
 }

@@ -9,6 +9,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { AppContainer } from "@/components/shared/app-container";
+import { Button } from "@/components/ui/button";
 import { RANK_LEVELS, getUserLevel, getNextLevel, getLevelProgress, getPointsToNextLevel } from "@/config/rank-levels";
 import { useActiveCampaign, useCampaignRanking } from "@/features/campaigns/hooks";
 import { CampaignDetailsModal } from "@/features/campaigns/components/campaign-details-modal";
@@ -97,7 +98,7 @@ export default function RankingPage() {
           table: 'user_stats',
           filter: `user_id=eq.${user.id}`
         },
-        (payload) => {
+        (payload: any) => {
           if (isMounted && payload.new) {
             setUserTotalPoints(payload.new.total_points || 0);
           }
@@ -313,22 +314,7 @@ export default function RankingPage() {
                 </section>
               </div>
 
-              <section className="flex flex-col gap-4">
-                <h4 className="text-11 font-bold tracking-tight text-primary"><CMSLabel id="ranking.dialog.tiers_title" fallback="Tiers de Autoridade" /></h4>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {RANK_LEVELS.map((level) => (
-                    <div key={level.id} className={cn("flex flex-col gap-1 p-3 rounded-xl border-l-4", level.bg, level.border)}>
-                      <span className={cn("text-13 font-bold leading-tight", level.color)}>
-                        {level.id}. {level.label}
-                      </span>
-                      <span className="text-12 text-muted-foreground/80 font-bold tracking-tight">
-                        {level.min_pts} XP
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </div>
+
 
             <DialogFooter className="mt-4">
               <Button className="w-full font-bold tracking-tight h-12 rounded-lg shadow-lg">

@@ -289,7 +289,7 @@ export const campaignsApi = {
 
     return {
       ...campaign,
-      missions: (missions || []).map(m => {
+      missions: (missions || []).map((m: any) => {
         const relatedSubmissions = userSubmissions
           .filter(s => s.mission_id === m.id)
           .sort((a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime());
@@ -323,7 +323,7 @@ export const campaignsApi = {
         .eq('campaign_id', campaignId)
         .order('xp_total', { ascending: false });
 
-      return (rankings || []).map(r => ({
+      return (rankings || []).map((r: any) => ({
         id: r.user_id,
         name: (r.user as any)?.name || 'Membro',
         avatarUrl: (r.user as any)?.avatar_url,
