@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { PostDetail } from "../types";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { X, Play, ArrowRight, Maximize2 } from "lucide-react";
+import { X, ArrowRight, Maximize2 } from "lucide-react";
 import { VideoPlayer } from "@/features/courses/components/VideoPlayer";
 import { Button } from "@/components/ui/button";
 

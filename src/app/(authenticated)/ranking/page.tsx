@@ -30,8 +30,7 @@ import {
   DialogTitle, 
   DialogDescription,
   DialogTrigger,
-  DialogFooter,
-  DialogClose
+  DialogFooter
 } from "@/components/ui/dialog";
 
 // Níveis importados de @/config/rank-levels (Fonte Única de Verdade)

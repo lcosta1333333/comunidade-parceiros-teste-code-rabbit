@@ -20,7 +20,7 @@ export function usePopularPosts(limit = 3) {
   return useQuery({
     queryKey: ["home", "popular-posts", limit],
     queryFn: async (): Promise<HighlightPost[]> => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user: _user } } = await supabase.auth.getUser();
 
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);

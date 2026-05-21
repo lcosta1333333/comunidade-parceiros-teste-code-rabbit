@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useRef } from "react";
 import {
-  Heart, MessageSquare, Bookmark, MoreHorizontal,
-  Maximize2, X, CheckCircle2, MessageSquarePlus, Flag, Edit2, Trash2, AlertCircle
+  Heart, MessageSquare, MoreHorizontal,
+  X, MessageSquarePlus, Flag, Edit2, Trash2, AlertCircle
 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { 

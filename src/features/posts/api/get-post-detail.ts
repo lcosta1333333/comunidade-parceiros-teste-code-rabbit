@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase/client";
 import { PostDetail } from "@/features/posts/types";
 
-export const getPostDetail = async (postId: string, userId?: string): Promise<PostDetail> => {
+export const getPostDetail = async (postId: string, _userId?: string): Promise<PostDetail> => {
   // Fetch post data (sem relacionamentos complexos)
   const { data, error } = await supabase
     .from('posts')

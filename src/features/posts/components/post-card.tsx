@@ -4,10 +4,10 @@ import { useProfileModal } from "@/providers/profile-modal-provider";
 import { useAuth } from "@/providers/auth-provider";
 import { PostSummary } from "../types";
 import { cn } from "@/lib/utils";
-import { toggleLike } from "../api/toggle-like-v2";
+
 import { useToggleLike } from "../hooks/use-toggle-like";
 import { MessageSquare, ArrowRight, Heart, MoreVertical, Flag, Trash2, Play } from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { VideoPlayer } from "@/features/courses/components/VideoPlayer";
 import { 
   DropdownMenu, 
