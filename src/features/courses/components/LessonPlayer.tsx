@@ -59,8 +59,8 @@ export function LessonPlayer({
   const handleDiscuss = () => {
     toast.info("Redirecionando para a comunidade...", { duration: 2000 });
     // Pré-preenche os dados para o PostComposer na página da comunidade
-    const title = encodeURIComponent(`Dúvida sobre: ${lesson.title}`);
-    const body = encodeURIComponent(`Estou na aula '${lesson.title}' e tenho a seguinte dúvida:\n\n`);
+    const _title = encodeURIComponent(`Dúvida sobre: ${lesson.title}`);
+    const _body = encodeURIComponent(`Estou na aula '${lesson.title}' e tenho a seguinte dúvida:\n\n`);
     
     // Novos parâmetros de contexto
     const params = new URLSearchParams({
@@ -100,7 +100,7 @@ export function LessonPlayer({
                 "flex items-center gap-2 px-6 h-11 rounded-xl font-bold transition-all shadow-md active:scale-95 disabled:opacity-70 disabled:cursor-wait",
                 isCompleted 
                   ? "bg-success text-success-foreground hover:bg-success/90" 
-                  : "bg-primary text-primary-foreground hover:bg-primary/90"
+                  : "bg-primary text-white hover:bg-primary/90"
               )}
             >
               {isPending ? (
@@ -221,7 +221,7 @@ export function LessonPlayer({
             onClick={() => nextLessonId && router.push(`/cursos/${courseId}/aulas/${nextLessonId}`)}
             disabled={!nextLessonId}
             className={cn(
-              "flex items-center gap-sm px-lg py-s bg-primary text-primary-foreground rounded-lg transition-all font-bold shadow-sm hover:shadow-lg active:scale-95 disabled:opacity-30 disabled:pointer-events-none",
+              "flex items-center gap-sm px-lg py-s bg-primary text-white rounded-lg transition-all font-bold shadow-sm hover:shadow-lg active:scale-95 disabled:opacity-30 disabled:pointer-events-none",
               !nextLessonId && "hidden"
             )}
           >

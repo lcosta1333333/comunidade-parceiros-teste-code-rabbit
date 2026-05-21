@@ -27,7 +27,6 @@ import {
 import { PRIMARY_NAVIGATION, ADMIN_NAVIGATION } from "@/config/navigation";
 import { 
   SidebarGroup, 
-  SidebarGroupLabel, 
   SidebarGroupContent,
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/ui/logo";

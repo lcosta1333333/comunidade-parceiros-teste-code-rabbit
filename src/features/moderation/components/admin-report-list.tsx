@@ -5,7 +5,6 @@ import { getPendingReports, updateReportStatus, deleteReportedContent } from "..
 import { ReportWithDetails } from "../types";
 import { Button } from "@/components/ui/button";
 import { Loader2, ShieldAlert, CheckCircle, Trash2, Eye } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export function AdminReportList() {
   const [reports, setReports] = useState<ReportWithDetails[]>([]);
@@ -33,7 +32,7 @@ export function AdminReportList() {
     try {
       await updateReportStatus(reportId, "ignored");
       setReports(prev => prev.filter(r => r.id !== reportId));
-    } catch (error) {
+    } catch (_error) {
       alert("Erro ao processar ação.");
     } finally {
       setProcessingId(null);
@@ -48,7 +47,7 @@ export function AdminReportList() {
       await deleteReportedContent(targetId, targetType);
       await updateReportStatus(reportId, "resolved");
       setReports(prev => prev.filter(r => r.id !== reportId));
-    } catch (error) {
+    } catch (_error) {
       alert("Erro ao remover conteúdo.");
     } finally {
       setProcessingId(null);
@@ -66,7 +65,7 @@ export function AdminReportList() {
       await updateReportStatus(reportId, "resolved");
       setReports(prev => prev.filter(r => r.id !== reportId));
       alert(`Usuário ${authorName} banido com sucesso.`);
-    } catch (error) {
+    } catch (_error) {
       alert("Erro ao banir usuário.");
     } finally {
       setProcessingId(null);
@@ -83,7 +82,7 @@ export function AdminReportList() {
       await updateReportStatus(reportId, "resolved");
       setReports(prev => prev.filter(r => r.id !== reportId));
       alert(`Usuário ${authorName} suspenso por 7 dias.`);
-    } catch (error) {
+    } catch (_error) {
       alert("Erro ao suspender usuário.");
     } finally {
       setProcessingId(null);
@@ -152,7 +151,7 @@ export function AdminReportList() {
                     </span>
                   </div>
                   <p className="text-14 text-foreground mt-2 bg-accent/30 p-3 rounded-lg border border-border/40 italic">
-                    "{report.reason}"
+                    &ldquo;{report.reason}&rdquo;
                   </p>
                   <span className="text-12 text-muted-foreground mt-2">
                     ID do Alvo: <code className="bg-muted px-1 rounded">{report.target_id}</code> • {new Date(report.created_at).toLocaleDateString()}

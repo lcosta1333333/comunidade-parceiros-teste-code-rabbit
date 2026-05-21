@@ -7,7 +7,7 @@ import { logAdminAction } from "@/lib/admin/audit-log";
 import { toast } from "sonner";
 import { 
   Users, Search, Shield, ShieldOff, Trash2,
-  Mail, Calendar, Loader2, AlertCircle
+ Loader2, AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

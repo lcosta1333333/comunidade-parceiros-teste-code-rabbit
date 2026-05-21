@@ -20,9 +20,7 @@ import {
   Rocket, 
   AlertTriangle, 
   Target,
-  ArrowRight,
   Monitor,
-  Smartphone,
   ShieldCheck,
   Zap,
   Tag
@@ -373,7 +371,7 @@ export function AnnouncementFormModal({ open, onOpenChange, announcement, onSucc
                       className={cn(
                         "flex-1 h-8 rounded-md border text-xs font-bold transition-all",
                         formData.priority === p 
-                          ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/10" 
+                          ? "bg-primary text-white border-primary shadow-md shadow-primary/10" 
                           : "bg-white hover:bg-muted text-muted-foreground border-border/40"
                       )}
                     >

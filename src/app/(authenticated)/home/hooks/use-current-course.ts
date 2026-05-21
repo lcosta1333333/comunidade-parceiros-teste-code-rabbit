@@ -35,8 +35,8 @@ export function useCurrentCourse() {
 
       if (lessonError || !lessonData) return null;
 
-      const module = lessonData.modules as any;
-      const course = module.courses as any;
+      const courseModule = lessonData.modules as any;
+      const course = courseModule.courses as any;
       const courseId = course.id as string;
 
       // 3. Contar total de aulas do curso
@@ -103,7 +103,7 @@ export function useCurrentCourse() {
         id: courseId,
         title: course.title as string,
         lesson: currentLessonTitle,
-        module: module.title as string,
+        module: courseModule.title as string,
         progress,
         totalLessons: total,
         currentLessonIndex: completed,

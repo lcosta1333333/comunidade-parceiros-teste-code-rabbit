@@ -17,7 +17,7 @@ type FeedbackState = {
 
 export default function ConfiguracoesPage() {
   const { user } = useAuth();
-  const router = useRouter();
+  const _router = useRouter();
 
   // Profile data
   const [name, setName] = useState("");
@@ -122,7 +122,7 @@ export default function ConfiguracoesPage() {
         .getPublicUrl(filePath);
 
       setAvatarUrl(publicUrl);
-    } catch (error) {
+    } catch (_error) {
       setFeedback({ type: "error", message: "Erro ao fazer upload do avatar. Verifique se o bucket 'avatars' existe." });
     } finally {
       setIsUploading(false);
@@ -197,7 +197,7 @@ export default function ConfiguracoesPage() {
                 <input 
                   type="file" 
                   accept="image/*"
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-20"
                   onChange={handleAvatarUpload}
                   disabled={isUploading}
                   title="Trocar avatar"
@@ -268,7 +268,7 @@ export default function ConfiguracoesPage() {
             <Button
               onClick={handleSave}
               disabled={isSaving || !hasChanges || !name.trim()}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-bold h-11 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
             >
               {isSaving ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -366,7 +366,7 @@ function PasswordChangeSection() {
       <Button
         onClick={handlePasswordChange}
         disabled={!isValid || isSaving}
-        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
+        className="w-full bg-primary hover:bg-primary/90 text-white font-bold h-11 shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
       >
         {isSaving ? (
           <Loader2 className="w-4 h-4 animate-spin mr-2" />

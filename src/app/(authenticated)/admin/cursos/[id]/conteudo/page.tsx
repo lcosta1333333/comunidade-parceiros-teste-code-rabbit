@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   ChevronLeft, Plus, Edit, Trash2, GripVertical, 
-  BookOpen, Video, Files, Loader2, LayoutGrid, CheckCircle, Circle
+  BookOpen, Video, Files, Loader2, LayoutGrid
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { coursesApi } from "@/features/courses/api";
@@ -12,7 +12,6 @@ import { Course, Module, Lesson } from "@/features/courses/types";
 import { toast } from "sonner";
 import { ModuleFormModal } from "@/features/courses/components/ModuleFormModal";
 import { LessonFormModal } from "@/features/courses/components/LessonFormModal";
-import { cn } from "@/lib/utils";
 import { logAdminAction } from "@/lib/admin/audit-log";
 import { useAuth } from "@/providers/auth-provider";
 
@@ -194,7 +193,7 @@ export default function AdminCourseContentPage() {
                     Nenhuma aula neste módulo.
                   </div>
                 ) : (
-                  courseData.lessons.filter(l => l.module_id === module.id).map((lesson, lIndex) => (
+                  courseData.lessons.filter(l => l.module_id === module.id).map((lesson) => (
                     <div key={lesson.id} className="group flex items-center gap-4 px-xl py-5 hover:bg-muted/20 transition-colors">
                       <div className="flex items-center justify-center w-6 h-6 text-muted-foreground opacity-30 group-hover:opacity-100 cursor-grab">
                         <GripVertical className="w-4 h-4" />

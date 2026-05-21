@@ -23,7 +23,7 @@ export function PostDetailHeader({ post, onClose }: { post: PostDetail, onClose?
   const { openProfile } = useProfileModal();
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [_isDeleting, setIsDeleting] = useState(false);
   
   const { user, isAdmin } = useAuth();
   const queryClient = useQueryClient();

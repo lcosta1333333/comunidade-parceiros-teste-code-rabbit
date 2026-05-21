@@ -8,8 +8,11 @@ import { updateSession } from '@/lib/supabase/middleware'
 export async function proxy(request: NextRequest) {
   const stagingToken = process.env.STAGING_ACCESS_TOKEN;
   
+  // 0. Ignora proteção de staging no localhost para evitar loops de 401 no dev
+  const isLocalhost = request.nextUrl.hostname === 'localhost';
+
   // 1. Lógica de Proteção de Staging
-  if (stagingToken) {
+  if (stagingToken && !isLocalhost) {
     const { searchParams } = new URL(request.url);
     const tokenFromUrl = searchParams.get('staging_access');
     const tokenFromCookie = request.cookies.get('staging_access')?.value;

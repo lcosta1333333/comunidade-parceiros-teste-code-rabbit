@@ -6,20 +6,22 @@ import { campaignsApi } from "@/features/campaigns/api";
 import { Campaign } from "@/features/campaigns/types";
 import { AdminHeader, AdminActionButton, AdminStateMessage } from "@/components/admin/admin-components";
 import { CampaignForm } from "@/features/campaigns/components/campaign-form";
-import { 
-  Trophy, 
-  Plus, 
-  Edit2, 
-  Trash2, 
-  Calendar, 
-  Eye, 
+import { campaignQueryKeys } from "@/features/campaigns/query-keys";
+import { useAdminAllPendingSubmissions } from "@/features/campaigns/hooks";
+import {
+  Trophy,
+  Plus,
+  Edit2,
+  Trash2,
+  Calendar,
+  Eye,
   EyeOff,
-  CheckCircle2,
-  AlertCircle,
-  Clock
+  Award,
+  Bell
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useRouter } from "next/navigation";
 import { 
   Dialog, 
   DialogContent, 
@@ -31,21 +33,26 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export default function AdminCampanhasPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
 
   // Queries
   const { data: campaigns, isLoading, error } = useQuery({
-    queryKey: ["admin", "campaigns"],
+    queryKey: campaignQueryKeys.allAdmin(),
     queryFn: () => campaignsApi.adminGetCampaigns(),
   });
+
+  const { data: pendingData } = useAdminAllPendingSubmissions();
+  const pendingCount = pendingData?.pages[0]?.totalCount || 0;
 
   // Mutations
   const createMutation = useMutation({
     mutationFn: (data: Partial<Campaign>) => campaignsApi.adminCreateCampaign(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] });
+      queryClient.invalidateQueries({ queryKey: campaignQueryKeys.allAdmin() });
+      queryClient.invalidateQueries({ queryKey: campaignQueryKeys.active() });
       setIsModalOpen(false);
       alert("Campanha criada com sucesso! 🏆");
     }
@@ -55,7 +62,8 @@ export default function AdminCampanhasPage() {
     mutationFn: ({ id, data }: { id: string; data: Partial<Campaign> }) => 
       campaignsApi.adminUpdateCampaign(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] });
+      queryClient.invalidateQueries({ queryKey: campaignQueryKeys.allAdmin() });
+      queryClient.invalidateQueries({ queryKey: campaignQueryKeys.active() });
       setIsModalOpen(false);
       setEditingCampaign(null);
       alert("Campanha atualizada com sucesso! 🚀");
@@ -65,7 +73,8 @@ export default function AdminCampanhasPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => campaignsApi.adminDeleteCampaign(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] });
+      queryClient.invalidateQueries({ queryKey: campaignQueryKeys.allAdmin() });
+      queryClient.invalidateQueries({ queryKey: campaignQueryKeys.active() });
       alert("Campanha excluída!");
     }
   });
@@ -105,11 +114,26 @@ export default function AdminCampanhasPage() {
         icon={Trophy}
         category="CMS / Gamificação"
         actions={
-          <AdminActionButton 
-            label="Nova Campanha" 
-            icon={Plus} 
-            onClick={handleCreate}
-          />
+          <div className="flex items-center gap-4">
+            <Button
+              variant="outline"
+              className="relative h-12 px-5 rounded-2xl gap-2 font-bold bg-white hover:bg-muted border-border/40 shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
+              onClick={() => router.push('/admin/campanhas/validacao')}
+            >
+              <Bell className="w-4 h-4 text-muted-foreground" />
+              Validar Provas
+              {pendingCount > 0 && (
+                <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-11 font-black border-2 border-white shadow-sm animate-pulse">
+                  {pendingCount > 99 ? '99+' : pendingCount}
+                </div>
+              )}
+            </Button>
+            <AdminActionButton 
+              label="Nova Campanha" 
+              icon={Plus} 
+              onClick={handleCreate}
+            />
+          </div>
         }
       />
 
@@ -127,53 +151,68 @@ export default function AdminCampanhasPage() {
                   : "border-border/40 hover:border-border"
               )}
             >
-              {/* Status Badge */}
+              {/* Action Buttons */}
               <div className="absolute top-8 right-8 flex items-center gap-3">
-                <div className={cn(
-                  "flex items-center gap-2 px-4 py-1.5 rounded-full text-12 font-bold uppercase tracking-wider",
-                  campaign.status === 'active' ? "bg-primary text-primary-foreground" :
-                  campaign.status === 'finished' ? "bg-muted text-muted-foreground" :
-                  "bg-amber-500/10 text-amber-600"
-                )}>
-                  {campaign.status === 'active' ? <CheckCircle2 className="w-3.5 h-3.5" /> : 
-                   campaign.status === 'finished' ? <Clock className="w-3.5 h-3.5" /> : 
-                   <AlertCircle className="w-3.5 h-3.5" />}
-                  {campaign.status === 'active' ? "Ativa" : 
-                   campaign.status === 'finished' ? "Finalizada" : "Rascunho"}
-                </div>
+                <Button 
+                  variant="default" 
+                  className="h-12 px-8 rounded-2xl gap-3 font-bold !text-white shadow-xl shadow-primary/25 transition-all hover:translate-y-[-2px] active:scale-[0.98] text-15 uppercase tracking-wider"
+                  onClick={() => router.push(`/admin/cms/campanhas/${campaign.id}/missoes`)}
+                >
+                  <Award className="w-5 h-5" />
+                  Missões
+                </Button>
                 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5 ml-2">
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="rounded-xl hover:bg-primary/10 hover:text-primary transition-colors"
+                    className="h-11 w-11 rounded-2xl hover:bg-primary/10 hover:text-primary transition-colors border border-transparent hover:border-primary/20"
                     onClick={() => handleEdit(campaign)}
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit2 className="w-4.5 h-4.5" />
                   </Button>
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="rounded-xl hover:bg-red-500/10 hover:text-red-500 transition-colors"
+                    className="h-11 w-11 rounded-2xl hover:bg-red-500/10 hover:text-red-500 transition-colors border border-transparent hover:border-red-500/20"
                     onClick={() => handleDelete(campaign.id)}
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4.5 h-4.5" />
                   </Button>
                 </div>
               </div>
 
               <div className="flex flex-col gap-6 max-w-3xl">
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-24 font-black tracking-tight group-hover:text-primary transition-colors">
+                <div className="flex flex-col gap-3">
+                  {/* Status Badge - Now above the title */}
+                  <div className={cn(
+                    "flex items-center gap-2 w-fit px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-all",
+                    campaign.status === 'active' ? "bg-primary/10 text-primary border-primary/20" :
+                    campaign.status === 'finished' ? "bg-muted text-muted-foreground border-border/40" :
+                    "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                  )}>
+                    <div className={cn(
+                      "w-1.5 h-1.5 rounded-full", 
+                      campaign.status === 'active' ? "bg-primary animate-pulse" : 
+                      campaign.status === 'finished' ? "bg-muted-foreground/40" : "bg-amber-500"
+                    )} />
+                    {campaign.status === 'active' ? "Campanha em vigência" : 
+                     campaign.status === 'finished' ? "Finalizada" : "Rascunho"}
+                  </div>
+
+                  <h3 className={cn(
+                    "text-28 font-black tracking-tight transition-colors",
+                    campaign.status === 'active' ? "text-primary" : "text-foreground group-hover:text-primary"
+                  )}>
                     {campaign.name}
                   </h3>
-                  <p className="text-15 text-muted-foreground leading-relaxed line-clamp-2 italic">
+                  <p className="text-16 text-muted-foreground leading-relaxed line-clamp-2 italic font-medium">
                     {campaign.description || "Sem descrição."}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-6 text-13 font-bold">
-                  <div className="flex items-center gap-2 text-muted-foreground bg-muted/20 px-4 py-2 rounded-2xl">
+                <div className="flex flex-wrap items-center gap-4 text-13 font-bold">
+                  <div className="flex items-center gap-2 text-muted-foreground bg-muted/20 px-4 py-2 rounded-2xl border border-border/10">
                     <Calendar className="w-4 h-4 text-primary" />
                     <span>
                       {format(new Date(campaign.start_date), "dd 'de' MMM", { locale: ptBR })} 
@@ -182,20 +221,13 @@ export default function AdminCampanhasPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-muted-foreground bg-muted/20 px-4 py-2 rounded-2xl">
+                  <div className="flex items-center gap-2 text-muted-foreground bg-muted/20 px-4 py-2 rounded-2xl border border-border/10">
                     {campaign.show_ranking ? (
                       <><Eye className="w-4 h-4 text-primary" /> Ranking Público</>
                     ) : (
                       <><EyeOff className="w-4 h-4 text-red-400" /> Ranking Privado</>
                     )}
                   </div>
-
-                  {campaign.status === 'active' && (
-                    <div className="text-primary animate-pulse flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-primary" />
-                      Campanha em vigência
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
@@ -205,8 +237,8 @@ export default function AdminCampanhasPage() {
 
       {/* Modal Criar/Editar */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-[32px]">
-          <DialogHeader>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden rounded-[32px] p-0 flex flex-col">
+          <DialogHeader className="px-10 pt-10 pb-6 shrink-0">
             <DialogTitle className="text-24 font-black tracking-tight">
               {editingCampaign ? "Editar Campanha" : "Nova Campanha"}
             </DialogTitle>
@@ -215,7 +247,7 @@ export default function AdminCampanhasPage() {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="py-6">
+          <div className="flex-1 overflow-y-auto px-10 pb-10">
             <CampaignForm 
               initialData={editingCampaign}
               onSubmit={onSubmit}

@@ -76,7 +76,7 @@ export function PostCard({ post, onClick, className }: PostCardProps) {
   const { user, isAdmin } = useAuth();
   const queryClient = useQueryClient();
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [_isDeleting, setIsDeleting] = useState(false);
 
   const canDelete = user?.id === post.author.id || isAdmin;
 

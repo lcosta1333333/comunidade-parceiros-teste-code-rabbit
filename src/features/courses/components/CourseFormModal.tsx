@@ -190,7 +190,7 @@ export function CourseFormModal({ open, onOpenChange, course }: CourseFormModalP
           <Button 
             onClick={handleSubmit}
             disabled={loading || !formData.title} 
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 px-8 rounded-lg shadow-lg shadow-primary/20 min-w-[140px] flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+            className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-lg shadow-lg shadow-primary/20 min-w-[140px] flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
           >
             {loading ? (
               <Loader2 className="w-5 h-5 animate-spin" />

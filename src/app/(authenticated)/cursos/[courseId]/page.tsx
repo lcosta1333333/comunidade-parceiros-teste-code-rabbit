@@ -79,7 +79,7 @@ export default function CourseDetailPage() {
               <button
                 onClick={() => firstLessonId && router.push(`/cursos/${courseId}/aulas/${firstLessonId}`)}
                 disabled={!firstLessonId}
-                className="flex items-center gap-sm px-2xl py-md bg-primary text-primary-foreground font-bold rounded-m hover:bg-primary/90 transition-all shadow-md group"
+                className="flex items-center gap-sm px-2xl py-md bg-primary text-white font-bold rounded-m hover:bg-primary/90 transition-all shadow-md group"
               >
                 <Play className="w-5 h-5 fill-current" />
                 {progressPercentage > 0 ? 'Continuar curso' : 'Começar agora'}

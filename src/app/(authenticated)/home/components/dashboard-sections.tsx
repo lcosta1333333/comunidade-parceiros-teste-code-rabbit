@@ -10,15 +10,14 @@ import {
   ArrowRight, 
   BookOpen, 
   Check, 
-  Circle,
   Trophy,
-  Shield,
   Star,
   Sparkles
 } from "lucide-react";
-import type { Milestone, UserLevel, NextStepType, HomeJourneyConfig } from "../utils/home-logic";
+import type { Milestone, UserLevel, HomeJourneyConfig, ActiveCampaign } from "../utils/home-logic";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CMSLabel } from "@/components/shared/cms-label";
+import { CampaignDetailsModal } from "@/features/campaigns/components/campaign-details-modal";
 import Link from "next/link";
 import Image from "next/image";
 import { useToggleLike } from "@/features/posts/hooks/use-toggle-like";
@@ -110,7 +109,7 @@ export const HeroSection: React.FC<HeroProps> = ({
 
           {level.next_pts && xp !== undefined && (
             <p className="text-11 font-medium text-muted-foreground text-center md:text-right">
-              Faltam <span className="font-bold text-foreground">{level.next_pts - xp}</span> XP para o nível {level.id + 1}
+              Faltam <span className="font-bold text-foreground">{level.next_pts - (xp ?? 0)}</span> XP para o nível {level.id + 1}
             </p>
           )}
         </div>
@@ -178,7 +177,7 @@ export function ContinueLearningSection({
           
           <Link href={courseId ? `/cursos/${courseId}` : "#"} className="block mt-4">
             <Button 
-              className="w-full h-12 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold transition-all"
+              className="w-full h-12 gap-2 bg-primary hover:bg-primary/90 text-white font-bold transition-all"
               size="lg"
               disabled={!courseId}
             >
@@ -208,6 +207,7 @@ export function JourneyCard({
   config?: HomeJourneyConfig;
   nextStepType?: NextStepType;
 }) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const hasProgress = progress !== undefined;
   const isCompleted = progress === 100;
 
@@ -355,6 +355,12 @@ export function JourneyCard({
           )}
         </div>
       </div>
+
+      <CampaignDetailsModal 
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        campaign={activeCampaign}
+      />
     </section>
   );
 }

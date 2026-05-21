@@ -10,7 +10,7 @@ const REQUIRED_ENV_VARS = [
 
 // Opcional: Só valida STAGING_ACCESS_TOKEN se não estivermos em produção local simples
 // Mas para Staging, ela se torna obrigatória.
-const STAGING_VARS = ['STAGING_ACCESS_TOKEN'];
+const _STAGING_VARS = ['STAGING_ACCESS_TOKEN'];
 
 export function validateEnv() {
   const missing = REQUIRED_ENV_VARS.filter(v => !process.env[v]);

@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
-import { AppContainer } from "@/components/shared/app-container";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,14 +16,11 @@ import {
 } from "@/components/ui/tooltip";
 import { 
   Info, 
-  Loader2, 
   Save, 
   Plus, 
   Trash2, 
   Sparkles, 
   Map as MapIcon,
-  CheckCircle2,
-  Rocket
 } from "lucide-react";
 import { JourneyCard } from "../../../home/components/dashboard-sections";
 import { 
@@ -102,7 +98,7 @@ export default function AdminJornadaPage() {
       
       // Se não houver ativa, busca a mais recente
       if (!data) {
-        const { data: recent } = await supabase
+        const { data: _recent } = await supabase
           .from("cms_home_journey")
           .select("*")
           .order("created_at", { ascending: false })
@@ -403,7 +399,6 @@ export default function AdminJornadaPage() {
                        label: s.label,
                        completed: i === 0,
                        isCurrent: i === 1,
-                       milestone_id: s.milestone_id
                      }))}
                      buttonText={editingJourney.cta_label || 'Ir para missão'}
                      config={editingJourney}

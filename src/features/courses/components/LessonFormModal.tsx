@@ -165,7 +165,7 @@ export function LessonFormModal({ open, onOpenChange, moduleId, lesson, onSucces
           <Button 
             onClick={handleSubmit}
             disabled={loading || !formData.title} 
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 px-8 rounded-lg shadow-lg shadow-primary/20 min-w-[140px] flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+            className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-8 rounded-lg shadow-lg shadow-primary/20 min-w-[140px] flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {isEditing ? "Salvar" : "Criar Aula"}

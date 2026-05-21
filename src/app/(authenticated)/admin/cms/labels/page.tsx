@@ -3,11 +3,9 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
-import { AppContainer } from "@/components/shared/app-container";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Save, Search, Type, Globe, Layout, GraduationCap, Trophy, Hash } from "lucide-react";
+import { Save, Search, Type, Globe, Layout, GraduationCap, Trophy, Hash } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { 
   AdminHeader, 
@@ -113,9 +111,9 @@ export default function AdminCMSPage() {
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={cn(
-                  "px-5 py-2.5 rounded-xl text-12 font-black transition-all whitespace-nowrap flex items-center gap-2 border shadow-sm",
+                  "px-5 py-2.5 rounded-xl text-12 font-bold transition-all whitespace-nowrap flex items-center gap-2 border shadow-sm",
                   activeCategory === cat 
-                    ? "bg-primary text-primary-foreground border-primary shadow-primary/20 scale-105" 
+                    ? "bg-primary text-white border-primary shadow-primary/20 scale-105" 
                     : "bg-background text-muted-foreground border-border/60 hover:border-primary/30 hover:text-primary"
                 )}
               >

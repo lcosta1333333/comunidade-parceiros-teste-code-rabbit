@@ -9,7 +9,6 @@ import { AlertTriangle, RefreshCcw } from 'lucide-react';
  */
 export default function GlobalError({
   error,
-  reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
@@ -50,7 +49,7 @@ export default function GlobalError({
                 // Limpeza forte de estado antes de tentar novamente
                 window.location.reload();
               }}
-              className="w-full h-12 bg-primary text-primary-foreground font-bold rounded-lg flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-primary/20"
+              className="w-full h-12 bg-primary text-white font-bold rounded-lg flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-primary/20"
             >
               <RefreshCcw className="w-4 h-4" />
               Recarregar Aplicação

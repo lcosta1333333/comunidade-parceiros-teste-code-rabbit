@@ -1,6 +1,6 @@
 // components/CourseCard.tsx
 import Link from 'next/link';
-import { BookOpen, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { ChevronRight, CheckCircle2, GraduationCap } from 'lucide-react';
 import { Course } from '../types';
 import { cn } from '@/lib/utils';
 
@@ -15,11 +15,17 @@ export function CourseCard({ course }: CourseCardProps) {
     <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group flex flex-col h-full">
 
       <div className="h-40 relative overflow-hidden bg-muted/20 border-b border-border/5">
-        <img 
-          src={course.thumbnail_url || ''} 
-          alt={course.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 bg-muted/20"
-        />
+        {course.thumbnail_url ? (
+          <img 
+            src={course.thumbnail_url} 
+            alt={course.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 bg-muted/20"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-muted/20">
+            <GraduationCap className="w-10 h-10 text-muted-foreground/20" />
+          </div>
+        )}
         
         {/* Overlay de badge se necessário */}
         {isCompleted && (
@@ -68,11 +74,11 @@ export function CourseCard({ course }: CourseCardProps) {
               "flex items-center justify-between w-full h-10 px-5 rounded-lg font-bold text-13 tracking-tight transition-all active:scale-[0.98]",
               isCompleted 
                 ? "bg-success/10 text-success hover:bg-success/20 border border-success/10" 
-                : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/10"
+                : "bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/10"
             )}
           >
             {isCompleted ? 'Rever curso' : (course.progress_percentage || 0) > 0 ? 'Continuar curso' : 'Iniciar curso'}
-            <ChevronRight className={cn("w-3.5 h-3.5", isCompleted ? "text-success" : "text-primary-foreground")} />
+            <ChevronRight className={cn("w-3.5 h-3.5", isCompleted ? "text-success" : "text-white")} />
           </Link>
         </div>
       </div>
