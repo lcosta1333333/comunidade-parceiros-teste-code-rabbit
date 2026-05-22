@@ -60,10 +60,13 @@ export function NotificationBell({ isCollapsed }: { isCollapsed?: boolean }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(
-        "flex items-center gap-3 w-full h-10 px-3 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-all relative group",
-        isCollapsed && "justify-center px-0"
-      )}>
+      <DropdownMenuTrigger 
+        aria-label={unreadCount > 0 ? `Notificações: ${unreadCount} não lidas` : "Notificações"}
+        className={cn(
+          "flex items-center gap-3 w-full h-10 px-3 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-all relative group",
+          isCollapsed && "justify-center px-0"
+        )}
+      >
         <div className="relative">
           <Bell className="h-5 w-5 shrink-0" />
           {unreadCount > 0 && (

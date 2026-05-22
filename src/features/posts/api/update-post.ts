@@ -1,11 +1,12 @@
 import { supabase } from "@/lib/supabase/client";
+import { auth } from "@/auth";
 import { PostSummary } from "../types";
 
 export async function updatePost(
-  postId: string, 
-  title: string, 
-  body: string, 
-  subtitle?: string, 
+  postId: string,
+  title: string,
+  body: string,
+  subtitle?: string,
   imageUrl?: string,
   courseId?: string,
   lessonId?: string,
@@ -13,7 +14,7 @@ export async function updatePost(
   lessonTitle?: string,
   videoUrl?: string
 ): Promise<PostSummary> {
-  const { data: { session } } = await supabase.auth.getSession();
+  const session = await auth();
   if (!session?.user) throw new Error("Not authenticated");
 
   const updatePayload: Record<string, any> = { title, body };

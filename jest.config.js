@@ -13,10 +13,12 @@ const config = {
   testPathIgnorePatterns: [
     '<rootDir>/node_modules/',
     '<rootDir>/.next/',
+    '<rootDir>/.claude/',
     '<rootDir>/node_modules_corrupted_.*'
   ],
   modulePathIgnorePatterns: [
-    '<rootDir>/node_modules_corrupted_.*'
+    '<rootDir>/node_modules_corrupted_.*',
+    '<rootDir>/.claude/'
   ],
 };
 

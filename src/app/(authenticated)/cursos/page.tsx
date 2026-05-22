@@ -90,7 +90,7 @@ export default function CoursesPage() {
                 <div className="flex items-start gap-4 mb-4">
                   <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden shrink-0 shadow-inner group-hover:scale-105 transition-transform flex items-center justify-center border border-border/50">
                     {course.thumbnail_url ? (
-                      <img src={course.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                      <img src={course.thumbnail_url} alt={course.title} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
                         <Trophy className="w-6 h-6 text-primary/40" />
@@ -147,7 +147,7 @@ export default function CoursesPage() {
                       {path.courses?.slice(0, 3).map((c: any, i: number) => (
                         <div key={i} className="w-8 h-8 rounded-full border-2 border-card bg-muted overflow-hidden flex items-center justify-center">
                           {c.thumbnail_url ? (
-                            <img src={c.thumbnail_url} className="w-full h-full object-cover" />
+                            <img src={c.thumbnail_url} alt={c.title || "Miniatura do curso"} className="w-full h-full object-cover" />
                           ) : (
                             <GraduationCap className="w-4 h-4 text-muted-foreground/40" />
                           )}

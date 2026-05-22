@@ -9,8 +9,79 @@ import { supabase } from '@/lib/supabase/client';
 jest.mock('@/lib/supabase/client');
 
 describe('Community Highlights - Integration Tests', () => {
+  let mockPostData: any;
+
   beforeEach(() => {
     jest.clearAllMocks();
+
+    mockPostData = {
+      id: 'post-1',
+      title: 'Test Post',
+      subtitle: null,
+      body: 'Content',
+      author_name: 'Author',
+      author_id: 'author-1',
+      created_at: new Date().toISOString(),
+      image_url: null,
+      is_published: true,
+      deleted_at: null,
+      archived_at: null,
+      course_id: null,
+      lesson_id: null,
+      course_title: null,
+      lesson_title: null,
+      video_url: null,
+      profiles: [{ name: 'Author', avatar_url: null }],
+      comments: [],
+      likesCount: [{ count: 0 }],
+    };
+
+    // Set up default dynamic mock for supabase.from to handle multiple queries inside getPostDetail
+    (supabase.from as jest.Mock).mockImplementation((table: string) => {
+      if (table === 'posts') {
+        return {
+          select: jest.fn().mockReturnThis(),
+          eq: jest.fn().mockReturnThis(),
+          is: jest.fn().mockReturnThis(),
+          in: jest.fn().mockReturnThis(),
+          order: jest.fn().mockReturnThis(),
+          single: jest.fn().mockResolvedValue({ data: mockPostData, error: null }),
+        };
+      }
+      if (table === 'comments') {
+        return {
+          select: jest.fn().mockReturnThis(),
+          eq: jest.fn().mockReturnThis(),
+          in: jest.fn().mockReturnThis(),
+          order: jest.fn().mockResolvedValue({ data: mockPostData?.comments || [], error: null }),
+        };
+      }
+      if (table === 'likes') {
+        return {
+          select: jest.fn().mockReturnThis(),
+          eq: jest.fn().mockResolvedValue({ count: mockPostData?.likesCount?.[0]?.count || 0, error: null }),
+        };
+      }
+      if (table === 'profiles') {
+        const commentProfiles = (mockPostData?.comments || []).map((c: any) => ({
+          id: c.author_id,
+          name: c.profiles?.[0]?.name || c.author_name,
+          avatar_url: c.profiles?.[0]?.avatar_url || null,
+        }));
+        return {
+          select: jest.fn().mockReturnThis(),
+          in: jest.fn().mockResolvedValue({ data: commentProfiles, error: null }),
+        };
+      }
+      return {
+        select: jest.fn().mockReturnThis(),
+        eq: jest.fn().mockReturnThis(),
+        is: jest.fn().mockReturnThis(),
+        gte: jest.fn().mockReturnThis(),
+        order: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockResolvedValue({ data: [], error: null }),
+      };
+    });
   });
 
   describe('Post Deletion Race Condition', () => {
@@ -22,6 +93,8 @@ describe('Community Highlights - Integration Tests', () => {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         is: jest.fn().mockReturnThis(),
+        in: jest.fn().mockReturnThis(),
+        order: jest.fn().mockReturnThis(),
         single: jest.fn().mockResolvedValue({ data: null, error }),
       });
 
@@ -41,6 +114,8 @@ describe('Community Highlights - Integration Tests', () => {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         is: jest.fn().mockReturnThis(),
+        in: jest.fn().mockReturnThis(),
+        order: jest.fn().mockReturnThis(),
         single: jest.fn().mockResolvedValue({ data: null, error }),
       });
 
@@ -60,6 +135,8 @@ describe('Community Highlights - Integration Tests', () => {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         is: jest.fn().mockReturnThis(),
+        in: jest.fn().mockReturnThis(),
+        order: jest.fn().mockReturnThis(),
         single: jest.fn().mockResolvedValue({ data: null, error }),
       });
 
@@ -251,6 +328,8 @@ describe('Community Highlights - Integration Tests', () => {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         is: jest.fn().mockReturnThis(),
+        in: jest.fn().mockReturnThis(),
+        order: jest.fn().mockReturnThis(),
         single: jest.fn().mockImplementation(
           () =>
             new Promise(resolve =>
@@ -299,6 +378,8 @@ describe('Community Highlights - Integration Tests', () => {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         is: jest.fn().mockReturnThis(),
+        in: jest.fn().mockReturnThis(),
+        order: jest.fn().mockReturnThis(),
         single: jest.fn().mockResolvedValue({ data: null, error }),
       });
 
@@ -311,34 +392,8 @@ describe('Community Highlights - Integration Tests', () => {
     });
 
     it('should show correct like count in highlight', async () => {
-      const mockPostData = {
-        id: 'post-1',
-        title: 'Test',
-        subtitle: null,
-        body: 'Content',
-        author_name: 'Author',
-        author_id: 'author-1',
-        created_at: new Date().toISOString(),
-        image_url: null,
-        is_published: true,
-        deleted_at: null,
-        archived_at: null,
-        course_id: null,
-        lesson_id: null,
-        course_title: null,
-        lesson_title: null,
-        video_url: null,
-        profiles: [{ name: 'Author', avatar_url: null }],
-        comments: [],
-        likesCount: [{ count: 42 }],
-      };
-
-      (supabase.from as jest.Mock).mockReturnValue({
-        select: jest.fn().mockReturnThis(),
-        eq: jest.fn().mockReturnThis(),
-        is: jest.fn().mockReturnThis(),
-        single: jest.fn().mockResolvedValue({ data: mockPostData, error: null }),
-      });
+      mockPostData.title = 'Test';
+      mockPostData.likesCount = [{ count: 42 }];
 
       const result = await getPostDetail('post-1', 'user-1');
       expect(result.likesCount).toBe(42);

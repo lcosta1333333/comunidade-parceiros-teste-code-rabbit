@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase/client';
+import { auth } from '@/auth';
 import { Campaign, Mission, MissionSubmissionWithDetails } from './types';
 
 export const campaignsApi = {
@@ -218,8 +219,9 @@ export const campaignsApi = {
 
   // Submeter prova de missão
   async submitMissionProof(missionId: string, proofData: Record<string, any>) {
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) throw new Error('Não autenticado');
+    const session = await auth();
+    if (!session?.user) throw new Error('Não autenticado');
+    const user = session.user;
 
     // Validar status da campanha antes de permitir submissão
     const { data: mission } = await supabase
@@ -276,14 +278,14 @@ export const campaignsApi = {
     if (missionsError) throw missionsError;
 
     // 3. Buscar submissões do usuário para esta campanha
-    const { data: { user } } = await supabase.auth.getUser();
+    const session = await auth();
     let userSubmissions: any[] = [];
-    
-    if (user) {
+
+    if (session?.user) {
       const { data } = await supabase
         .from('user_mission_submissions')
         .select('*')
-        .eq('user_id', user.id);
+        .eq('user_id', session.user.id);
       userSubmissions = data || [];
     }
 

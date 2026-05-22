@@ -187,7 +187,7 @@ export default function MissionValidationPage() {
                 <div className="flex items-center gap-2 mt-2">
                    <div className="flex items-center gap-2 px-3 py-1 bg-white border rounded-full shadow-sm">
                       <div className="w-5 h-5 rounded-full overflow-hidden">
-                         <img src={selectedSubmission.user.avatar_url || ""} alt="" className="w-full h-full object-cover" />
+                         <img src={selectedSubmission.user.avatar_url || ""} alt={selectedSubmission.user.name || "Avatar do usuário"} className="w-full h-full object-cover" />
                       </div>
                       <span className="text-13 font-bold">{selectedSubmission.user.name}</span>
                    </div>

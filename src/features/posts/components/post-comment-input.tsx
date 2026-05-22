@@ -68,8 +68,8 @@ export function PostCommentInput({ postId, parentId, onSuccess, autoFocus }: Pos
     e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
   };
 
-  const userAvatar = user?.user_metadata?.avatar_url || "";
-  const userName = user?.user_metadata?.full_name || user?.email || "Usuário";
+  const userAvatar = user?.image || "";
+  const userName = user?.name || user?.email || "Usuário";
   const userInitials = userName.substring(0, 2).toUpperCase();
 
   const trimmedBody = body.trim();

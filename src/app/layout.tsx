@@ -13,6 +13,7 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: 'Comunidade Parceiros Promo',
+  description: 'A plataforma de conexões, aprendizagem e gamificação dos Parceiros Promo. Acompanhe sua jornada de afiliado, complete missões e suba no ranking.',
 };
 
 export default function RootLayout({

@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/providers/auth-provider";
+import { signOut } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
@@ -138,17 +139,13 @@ export function GlobalSidebar() {
 
   async function handleLogout() {
     console.log("GlobalSidebar: Invocando logout...");
-    
-    // Safety timeout: se o signOut do Supabase pendurar, forçamos o redirecionamento
-    const logoutTimeout = setTimeout(() => {
-      console.warn("GlobalSidebar: Logout demorou muito, forçando redirecionamento.");
-      window.location.href = "/login";
-    }, 2000);
 
     try {
+      // Limpa a sessão do Supabase client-side
       await supabase.auth.signOut();
-      clearTimeout(logoutTimeout);
-      router.push("/login");
+
+      // Limpa a sessão do NextAuth com compatibilidade de versão (callbackUrl + redirectTo)
+      await signOut({ callbackUrl: "/login", redirectTo: "/login" });
     } catch (error) {
       console.error("GlobalSidebar: Erro no logout", error);
       window.location.href = "/login";
@@ -195,6 +192,7 @@ export function GlobalSidebar() {
         <div className={cn("px-3 mb-2", isCollapsed && "px-2")}>
           <button
             onClick={() => window.dispatchEvent(new Event('open-global-search'))}
+            aria-label="Pesquisar"
             className={cn(
               "flex items-center gap-2 w-full rounded-md border border-border/60 bg-muted/30 px-3 py-2 text-sm text-muted-foreground hover:bg-muted/60 transition-colors",
               isCollapsed && "h-9 w-9 justify-center px-0 mx-auto"
@@ -289,6 +287,7 @@ export function GlobalSidebar() {
                 >
                   <SidebarGroup className="p-0">
                     <CollapsibleTrigger
+                      aria-label={group.title}
                       className={cn(
                         "px-2 h-8 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all group flex items-center justify-between w-full text-left outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-md",
                         "group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:-mt-8",
@@ -361,6 +360,7 @@ export function GlobalSidebar() {
         
         <DropdownMenu>
           <DropdownMenuTrigger
+            aria-label={profileName ? `Menu do usuário: ${profileName}` : "Menu do usuário"}
             className={cn(
               "flex items-center gap-3 w-full rounded-lg p-2 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
               isCollapsed && "justify-center"

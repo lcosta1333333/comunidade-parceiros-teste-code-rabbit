@@ -15,7 +15,6 @@ import {
   Sparkles
 } from "lucide-react";
 import type { Milestone, UserLevel, HomeJourneyConfig, ActiveCampaign, NextStepType } from "../utils/home-logic";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CMSLabel } from "@/components/shared/cms-label";
 import { CampaignDetailsModal } from "@/features/campaigns/components/campaign-details-modal";
 import Link from "next/link";
@@ -50,12 +49,22 @@ export const HeroSection: React.FC<HeroProps> = ({
         <div className="flex flex-col md:flex-row items-center gap-6 relative z-10 w-full md:w-auto">
           {/* Avatar com Badge de Nível */}
           <div className="relative">
-            <Avatar className="w-24 h-24 border-4 border-background shadow-xl ring-1 ring-border/20">
-              <AvatarImage src={avatarUrl} alt={userName} className="object-cover" />
-              <AvatarFallback className="bg-primary/5 text-primary text-28 font-black uppercase">
-                {userName.charAt(0)}
-              </AvatarFallback>
-            </Avatar>
+            <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-background shadow-xl ring-1 ring-border/20 relative">
+              {avatarUrl ? (
+                <Image 
+                  src={avatarUrl} 
+                  alt={userName} 
+                  fill
+                  priority
+                  sizes="96px"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-primary/5 text-primary text-28 font-black uppercase flex items-center justify-center">
+                  {userName.charAt(0)}
+                </div>
+              )}
+            </div>
             <div className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-white border-2 border-primary/20 flex items-center justify-center shadow-md">
               <span className="text-14 font-black text-primary">{level.id}</span>
             </div>
@@ -415,6 +424,7 @@ function HighlightItem({ post }: { post: any }) {
                   "flex items-center gap-1.5 text-12 transition-all active:scale-90",
                   post.isLiked ? "text-red-500 font-bold" : "text-muted-foreground hover:text-red-400"
                 )}
+                aria-label={post.isLiked ? "Remover curtida" : "Curtir publicação"}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();

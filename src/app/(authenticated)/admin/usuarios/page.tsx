@@ -182,7 +182,7 @@ export default function AdminUsersPage() {
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center overflow-hidden shrink-0">
                               {profile.avatar_url ? (
-                                <img src={profile.avatar_url} className="w-full h-full object-cover" alt="" />
+                                <img src={profile.avatar_url} className="w-full h-full object-cover" alt={profile.name || "Avatar do usuário"} />
                               ) : (
                                 <span className="text-14 font-bold text-primary">{(profile.name || "?").charAt(0).toUpperCase()}</span>
                               )}

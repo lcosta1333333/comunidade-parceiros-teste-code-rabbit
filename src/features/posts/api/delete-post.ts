@@ -1,7 +1,8 @@
 import { supabase } from "@/lib/supabase/client";
+import { auth } from "@/auth";
 
 export async function deletePost(postId: string, imageUrl?: string): Promise<void> {
-  const { data: { session } } = await supabase.auth.getSession();
+  const session = await auth();
   if (!session?.user) throw new Error("Not authenticated");
 
   // Primeiro verificar se o usuário é o autor ou admin

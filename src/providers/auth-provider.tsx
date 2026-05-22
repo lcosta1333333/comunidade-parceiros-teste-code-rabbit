@@ -1,12 +1,26 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { User, Session } from "@supabase/supabase-js";
+import { SessionProvider, useSession, signIn } from "next-auth/react";
+import { createContext, useContext, useEffect } from "react";
 import { supabase } from "@/lib/supabase/client";
 
+// Tipos compatíveis com a interface anterior
 interface AuthContextType {
-  user: User | null;
-  session: Session | null;
+  user: {
+    id: string;
+    email: string;
+    name?: string;
+    image?: string;
+  } | null;
+  session: {
+    user: {
+      id: string;
+      email: string;
+      name?: string;
+      image?: string;
+      isAdmin: boolean;
+    };
+  } | null;
   isAdmin: boolean;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -19,159 +33,89 @@ const AuthContext = createContext<AuthContextType>({
   isAdmin: false,
   isAuthenticated: false,
   isLoading: true,
-  isInitialized: false,
+  isInitialized: true,
 });
 
+// Hook customizado que usa useSession do next-auth internamente
+function AuthHook() {
+  const { data: session, status } = useSession();
+
+  const isLoading = status === "loading";
+  const isAuthenticated = status === "authenticated";
+
+  return {
+    user: session?.user
+      ? {
+          id: session.user.id,
+          email: session.user.email || "",
+          name: session.user.name,
+          image: session.user.image,
+        }
+      : null,
+    session: session ? ({ user: session.user } as any) : null,
+    isAdmin: session?.user?.isAdmin ?? false,
+    isAuthenticated,
+    isLoading,
+    isInitialized: status !== "loading",
+  };
+}
+
+// Provider que wrappa SessionProvider
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  // Busca admin status de forma resiliente
-  async function fetchAdminStatus(user: User) {
-    const hostname = typeof window !== 'undefined' ? window.location.hostname : 'ssr';
-    const userEmail = user.email?.toLowerCase();
-    
-    console.group(`🔍 AuthProvider: fetchAdminStatus para ${userEmail}`);
-    console.log("Contexto:", { hostname, userId: user.id, env: process.env.NODE_ENV });
-
-    // 🛡️ BYPASS PARA DESENVOLVIMENTO (Local/Staging/PRD-Preview)
-    const isDev = 
-      hostname === 'localhost' || 
-      hostname.includes('amopromo.com') ||
-      hostname.includes('amo-promo.com') ||
-      hostname.includes('parceirospromo.com.br') ||
-      hostname.includes('parceirospromo.com') ||
-      hostname.includes('vercel.app');
-    
-    const adminEmails = ['lorenzodiascosta9@gmail.com', 'lorenzo@amopromo.com', 'lorenzo.costa@amopromo.com'];
-
-    if (isDev && userEmail && adminEmails.includes(userEmail)) {
-      console.log("✅ BYPASS ATIVADO: Usuário reconhecido como admin via whitelist/hostname.");
-      console.groupEnd();
-      return true;
-    }
-
-    try {
-      console.log("📡 Consultando banco de dados (tabela profiles)...");
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('is_admin')
-        .eq('id', user.id)
-        .single();
-      
-      if (error) {
-        console.error("❌ ERRO NA QUERY:", error.message, error.details);
-        console.groupEnd();
-        return false;
-      }
-
-      console.log("📊 RESULTADO DB:", data);
-      console.groupEnd();
-      return !!data?.is_admin;
-    } catch (err) {
-      console.error("💥 EXCEÇÃO CRÍTICA:", err);
-      console.groupEnd();
-      return false;
-    }
-  }
-
-  useEffect(() => {
-    let mounted = true;
-
-    async function initializeAuth() {
-      if (typeof window === 'undefined') return;
-
-      console.log("🚀 AuthProvider: Iniciando initializeAuth...");
-      const safetyTimeout = setTimeout(() => {
-        if (mounted && isLoading) {
-          console.warn("⏳ AuthProvider: SAFETY TIMEOUT atingido!");
-          setIsLoading(false);
-        }
-      }, 10000);
-    
-      try {
-        const { data: { session: initialSession } } = await supabase.auth.getSession();
-        
-        if (!mounted) return;
-
-        if (initialSession) {
-          console.log("🔑 AuthProvider: Sessão inicial encontrada para", initialSession.user.email);
-          setSession(initialSession);
-          setUser(initialSession.user);
-          const adminStatus = await fetchAdminStatus(initialSession.user);
-          if (mounted) {
-            console.log("💾 AuthProvider: Salvando estado inicial - isAdmin:", adminStatus);
-            setIsAdmin(adminStatus);
-            setIsLoading(false);
-            clearTimeout(safetyTimeout);
-          }
-        } else {
-          console.log("Empty AuthProvider: Nenhuma sessão inicial.");
-          setIsAdmin(false);
-          setIsLoading(false);
-          clearTimeout(safetyTimeout);
-        }
-      } finally {
-        if (mounted) {
-          setIsInitialized(true);
-        }
-      }
-    }
-
-    initializeAuth();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event: any, currentSession: any) => {
-        if (!mounted) return;
-        
-        const currentUser = currentSession?.user || null;
-        console.group(`🔔 AuthProvider: Evento AUTH [${event}]`);
-        console.log("Usuário:", currentUser?.email || 'Nenhum');
-        
-        setSession(currentSession);
-        setUser(currentUser);
-        
-        if (currentUser) {
-          const adminStatus = await fetchAdminStatus(currentUser);
-          if (mounted) {
-            console.log("💾 AuthProvider: Atualizando estado via evento - isAdmin:", adminStatus);
-            setIsAdmin(adminStatus);
-            setIsLoading(false);
-            setIsInitialized(true);
-          }
-        } else {
-          console.log("💾 AuthProvider: Resetando para não-admin.");
-          if (mounted) {
-            setIsAdmin(false);
-            setIsLoading(false);
-            setIsInitialized(true);
-          }
-        }
-        console.groupEnd();
-      }
-    );
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      session, 
-      isAdmin,
-      isAuthenticated: !!user, 
-      isLoading,
-      isInitialized
-    }}>
-      {children}
-    </AuthContext.Provider>
+    <SessionProvider>
+      <AuthProviderContent>{children}</AuthProviderContent>
+    </SessionProvider>
   );
 }
 
+// Content que fornece o contexto e sincroniza estados entre NextAuth e Supabase
+function AuthProviderContent({ children }: { children: React.ReactNode }) {
+  const authState = AuthHook();
+  const { data: session, status } = useSession();
+
+  // 1. Sincronizar Supabase -> NextAuth (quando logar via Supabase OAuth / Google)
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: string, sbSession: any) => {
+      console.log("🔄 [SUPABASE AUTH STATE CHANGE]:", event);
+
+      if ((event === "SIGNED_IN" || event === "USER_UPDATED") && sbSession) {
+        if (status === "unauthenticated") {
+          console.log("📝 [AUTH STATE SYNC] Logging into NextAuth using Supabase credentials...");
+          await signIn("credentials", {
+            email: sbSession.user.email,
+            token: sbSession.access_token,
+            refreshToken: sbSession.refresh_token,
+            redirect: false,
+          });
+        }
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [status]);
+
+  // 2. Sincronizar NextAuth -> Supabase (quando logar via Credentials do NextAuth)
+  useEffect(() => {
+    if (session?.user && (session as any).supabaseAccessToken) {
+      supabase.auth.getSession().then(({ data: { session: sbSession } }: any) => {
+        if (!sbSession || sbSession.access_token !== (session as any).supabaseAccessToken) {
+          console.log("📝 [AUTH STATE SYNC] Restoring Supabase session from NextAuth tokens...");
+          supabase.auth.setSession({
+            access_token: (session as any).supabaseAccessToken,
+            refresh_token: (session as any).supabaseRefreshToken || "",
+          });
+        }
+      });
+    }
+  }, [session]);
+
+  return (
+    <AuthContext.Provider value={authState}>{children}</AuthContext.Provider>
+  );
+}
+
+// Hook que retorna a mesma interface anterior
 export const useAuth = () => useContext(AuthContext);

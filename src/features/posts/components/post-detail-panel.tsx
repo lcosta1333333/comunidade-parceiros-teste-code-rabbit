@@ -123,8 +123,8 @@ export function PostDetailPanel({ postId, onClose }: PostDetailPanelProps) {
     }
   }, [postId]);
 
-  const _userAvatar = user?.user_metadata?.avatar_url || "";
-  const userName = user?.user_metadata?.full_name || user?.email || "Usuário";
+  const _userAvatar = user?.image || "";
+  const userName = user?.name || user?.email || "Usuário";
   const _userInitials = userName.substring(0, 2).toUpperCase();
 
   const canEdit = user?.id === renderPost?.author.id;
@@ -259,7 +259,7 @@ export function PostDetailPanel({ postId, onClose }: PostDetailPanelProps) {
                     <div className="flex -space-x-1.5 overflow-hidden">
                       {renderPost.likesCount > 0 && (
                         <div className="w-6 h-6 rounded-full border-2 border-background bg-muted flex items-center justify-center overflow-hidden shadow-sm">
-                          {renderPost.author.avatarUrl && <img src={renderPost.author.avatarUrl} className="w-full h-full object-cover" />}
+                          {renderPost.author.avatarUrl && <img src={renderPost.author.avatarUrl} alt={renderPost.author.name} className="w-full h-full object-cover" />}
                         </div>
                       )}
                     </div>

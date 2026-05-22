@@ -1,8 +1,10 @@
 import { supabase } from "@/lib/supabase/client";
+import { auth } from "@/auth";
 
 export const unfollowUser = async (followingId: string): Promise<void> => {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Não autenticado");
+  const session = await auth();
+  if (!session?.user) throw new Error("Não autenticado");
+  const user = session.user;
 
   const { error } = await supabase
     .from('follows')

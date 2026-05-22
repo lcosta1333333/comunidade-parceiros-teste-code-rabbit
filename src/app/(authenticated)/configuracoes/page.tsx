@@ -306,14 +306,23 @@ function PasswordChangeSection() {
     setIsSaving(true);
     setFeedback(null);
 
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: newPassword }),
+      });
 
-    if (error) {
-      setFeedback({ type: "error", message: error.message || "Erro ao atualizar senha." });
-    } else {
-      setFeedback({ type: "success", message: "Senha atualizada com sucesso!" });
-      setNewPassword("");
-      setConfirmPassword("");
+      if (!res.ok) {
+        const data = await res.json();
+        setFeedback({ type: "error", message: data.error || "Erro ao atualizar senha." });
+      } else {
+        setFeedback({ type: "success", message: "Senha atualizada com sucesso!" });
+        setNewPassword("");
+        setConfirmPassword("");
+      }
+    } catch (_error) {
+      setFeedback({ type: "error", message: "Erro ao atualizar senha." });
     }
     setIsSaving(false);
     setTimeout(() => setFeedback(null), 4000);
