@@ -18,142 +18,149 @@ declare module "next-auth" {
 }
 
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  providers: [
-    Credentials({
-      id: "credentials",
-      name: "Supabase Authentication",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Senha", type: "password" },
-        token: { label: "Token", type: "text" },
-        refreshToken: { label: "Refresh Token", type: "text" },
-      },
-      async authorize(credentials) {
-        console.log("🔐 [CREDENTIALS] authorize called. Email:", credentials?.email, "Has Token:", !!credentials?.token);
+const providers: any[] = [
+  Credentials({
+    id: "credentials",
+    name: "Supabase Authentication",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Senha", type: "password" },
+      token: { label: "Token", type: "text" },
+      refreshToken: { label: "Refresh Token", type: "text" },
+    },
+    async authorize(credentials) {
+      console.log("🔐 [CREDENTIALS] authorize called. Email:", credentials?.email, "Has Token:", !!credentials?.token);
 
-        if (!credentials?.email) {
-          console.error("🚨 [CREDENTIALS] Missing email");
-          throw new Error("Email é obrigatório");
+      if (!credentials?.email) {
+        console.error("🚨 [CREDENTIALS] Missing email");
+        throw new Error("Email é obrigatório");
+      }
+
+      try {
+        let userId: string;
+        let userEmail: string;
+        let userMetadata: any = {};
+        let supabaseAccessToken: string | undefined = credentials?.token as string;
+        let supabaseRefreshToken: string | undefined = credentials?.refreshToken as string;
+
+        if (credentials?.token) {
+          // Validar o token de acesso recebido do Supabase OAuth
+          console.log("📝 [CREDENTIALS] Validating Supabase OAuth token...");
+          const { data: { user: sbUser }, error: getUserError } = await supabase.auth.getUser(credentials.token as string);
+
+          if (getUserError || !sbUser) {
+            console.error("🚨 [CREDENTIALS] Invalid Supabase token:", getUserError?.message);
+            throw new Error("Sessão expirada ou inválida");
+          }
+
+          userId = sbUser.id;
+          userEmail = sbUser.email || (credentials.email as string);
+          userMetadata = sbUser.user_metadata || {};
+          console.log("✅ [CREDENTIALS] Token validated successfully. User ID:", userId);
+        } else {
+          if (!credentials?.password) {
+            console.error("🚨 [CREDENTIALS] Missing password");
+            throw new Error("Senha é obrigatória");
+          }
+
+          // Validar contra Supabase Auth usando email e senha
+          console.log("📝 [CREDENTIALS] Signing in with Supabase password...");
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email: credentials.email as string,
+            password: credentials.password as string,
+          });
+
+          if (error) {
+            console.error("🚨 [CREDENTIALS] Supabase auth error:", error.message);
+            throw new Error("Email ou senha inválidos");
+          }
+
+          if (!data?.user) {
+            console.error("🚨 [CREDENTIALS] No user returned from Supabase");
+            throw new Error("Email ou senha inválidos");
+          }
+
+          userId = data.user.id;
+          userEmail = data.user.email || (credentials.email as string);
+          userMetadata = data.user.user_metadata || {};
+          supabaseAccessToken = data.session?.access_token;
+          supabaseRefreshToken = data.session?.refresh_token;
+          console.log("✅ [CREDENTIALS] Supabase auth successful, user ID:", userId);
         }
 
-        try {
-          let userId: string;
-          let userEmail: string;
-          let userMetadata: any = {};
-          let supabaseAccessToken: string | undefined = credentials?.token as string;
-          let supabaseRefreshToken: string | undefined = credentials?.refreshToken as string;
+        // Buscar perfil completo (incluindo is_admin)
+        console.log("📝 [CREDENTIALS] Fetching profile...");
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("id, name, avatar_url, is_admin")
+          .eq("id", userId)
+          .single();
 
-          if (credentials?.token) {
-            // Validar o token de acesso recebido do Supabase OAuth
-            console.log("📝 [CREDENTIALS] Validating Supabase OAuth token...");
-            const { data: { user: sbUser }, error: getUserError } = await supabase.auth.getUser(credentials.token as string);
+        if (profileError && profileError.code !== "PGRST116") {
+          console.error("🚨 [CREDENTIALS] Profile error:", profileError.message);
+          throw new Error("Perfil não encontrado");
+        }
 
-            if (getUserError || !sbUser) {
-              console.error("🚨 [CREDENTIALS] Invalid Supabase token:", getUserError?.message);
-              throw new Error("Sessão expirada ou inválida");
-            }
-
-            userId = sbUser.id;
-            userEmail = sbUser.email || (credentials.email as string);
-            userMetadata = sbUser.user_metadata || {};
-            console.log("✅ [CREDENTIALS] Token validated successfully. User ID:", userId);
-          } else {
-            if (!credentials?.password) {
-              console.error("🚨 [CREDENTIALS] Missing password");
-              throw new Error("Senha é obrigatória");
-            }
-
-            // Validar contra Supabase Auth usando email e senha
-            console.log("📝 [CREDENTIALS] Signing in with Supabase password...");
-            const { data, error } = await supabase.auth.signInWithPassword({
-              email: credentials.email as string,
-              password: credentials.password as string,
+        // Se perfil não existe, criar automaticamente
+        if (!profile) {
+          console.log("📝 [CREDENTIALS] Profile not found, creating...");
+          const { error: insertError } = await supabase
+            .from("profiles")
+            .insert({
+              id: userId,
+              name: userMetadata.full_name || userMetadata.name || userEmail.split("@")[0] || "",
+              avatar_url: userMetadata.avatar_url || null,
+              is_admin: false,
             });
 
-            if (error) {
-              console.error("🚨 [CREDENTIALS] Supabase auth error:", error.message);
-              throw new Error("Email ou senha inválidos");
-            }
-
-            if (!data?.user) {
-              console.error("🚨 [CREDENTIALS] No user returned from Supabase");
-              throw new Error("Email ou senha inválidos");
-            }
-
-            userId = data.user.id;
-            userEmail = data.user.email || (credentials.email as string);
-            userMetadata = data.user.user_metadata || {};
-            supabaseAccessToken = data.session?.access_token;
-            supabaseRefreshToken = data.session?.refresh_token;
-            console.log("✅ [CREDENTIALS] Supabase auth successful, user ID:", userId);
+          if (insertError) {
+            console.error("🚨 [CREDENTIALS] Error creating profile:", insertError);
+            throw new Error("Erro ao criar perfil");
           }
 
-          // Buscar perfil completo (incluindo is_admin)
-          console.log("📝 [CREDENTIALS] Fetching profile...");
-          const { data: profile, error: profileError } = await supabase
-            .from("profiles")
-            .select("id, name, avatar_url, is_admin")
-            .eq("id", userId)
-            .single();
+          console.log("✅ [CREDENTIALS] Profile created");
 
-          if (profileError && profileError.code !== "PGRST116") {
-            console.error("🚨 [CREDENTIALS] Profile error:", profileError.message);
-            throw new Error("Perfil não encontrado");
-          }
-
-          // Se perfil não existe, criar automaticamente
-          if (!profile) {
-            console.log("📝 [CREDENTIALS] Profile not found, creating...");
-            const { error: insertError } = await supabase
-              .from("profiles")
-              .insert({
-                id: userId,
-                name: userMetadata.full_name || userMetadata.name || userEmail.split("@")[0] || "",
-                avatar_url: userMetadata.avatar_url || null,
-                is_admin: false,
-              });
-
-            if (insertError) {
-              console.error("🚨 [CREDENTIALS] Error creating profile:", insertError);
-              throw new Error("Erro ao criar perfil");
-            }
-
-            console.log("✅ [CREDENTIALS] Profile created");
-
-            return {
-              id: userId,
-              email: userEmail,
-              name: userMetadata.full_name || userMetadata.name || userEmail.split("@")[0] || "",
-              image: userMetadata.avatar_url || null,
-              isAdmin: false,
-              supabaseAccessToken,
-              supabaseRefreshToken,
-            };
-          }
-
-          console.log("✅ [CREDENTIALS] authorize successful");
           return {
-            id: profile.id,
+            id: userId,
             email: userEmail,
-            name: profile.name,
-            image: profile.avatar_url,
-            isAdmin: profile.is_admin ?? false,
+            name: userMetadata.full_name || userMetadata.name || userEmail.split("@")[0] || "",
+            image: userMetadata.avatar_url || null,
+            isAdmin: false,
             supabaseAccessToken,
             supabaseRefreshToken,
           };
-        } catch (error) {
-          console.error("🚨 [CREDENTIALS] Exception:", error);
-          throw error;
         }
-      },
-    }),
+
+        console.log("✅ [CREDENTIALS] authorize successful");
+        return {
+          id: profile.id,
+          email: userEmail,
+          name: profile.name,
+          image: profile.avatar_url,
+          isAdmin: profile.is_admin ?? false,
+          supabaseAccessToken,
+          supabaseRefreshToken,
+        };
+      } catch (error) {
+        console.error("🚨 [CREDENTIALS] Exception:", error);
+        throw error;
+      }
+    },
+  }),
+];
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  providers.push(
     Google({
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       allowDangerousEmailAccountLinking: true,
-    }),
-  ],
+    })
+  );
+}
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  providers,
 
   callbacks: {
     async signIn({ user, account }) {
