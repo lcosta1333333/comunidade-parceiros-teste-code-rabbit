@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { supabase } from "@/lib/supabase/client";
+import { ensureValidSupabaseSession } from "@/lib/supabase/auth-helper";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Save, User, Mail, Calendar, CheckCircle2, AlertCircle, Lock, Camera } from "lucide-react";
@@ -16,7 +17,7 @@ type FeedbackState = {
 } | null;
 
 export default function ConfiguracoesPage() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const _router = useRouter();
 
   // Profile data
@@ -110,6 +111,9 @@ export default function ConfiguracoesPage() {
 
       setIsUploading(true);
       setFeedback(null);
+
+      // Verificação de segurança da sessão do Supabase antes do upload
+      await ensureValidSupabaseSession(session, user?.id);
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
@@ -227,10 +231,10 @@ export default function ConfiguracoesPage() {
 
             {/* Email (read-only) */}
             <div className="flex flex-col gap-2">
-              <label className="text-14 font-semibold text-foreground flex items-center gap-1.5">
+              <span className="text-14 font-semibold text-foreground flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-muted-foreground" />
                 Email
-              </label>
+              </span>
               <div className="h-11 px-3 rounded-lg bg-muted/50 border border-border flex items-center">
                 <span className="text-14 text-muted-foreground">{user?.email}</span>
               </div>
@@ -239,10 +243,10 @@ export default function ConfiguracoesPage() {
 
             {/* Created at */}
             <div className="flex flex-col gap-2">
-              <label className="text-14 font-semibold text-foreground flex items-center gap-1.5">
+              <span className="text-14 font-semibold text-foreground flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
                 Membro desde
-              </label>
+              </span>
               <div className="h-11 px-3 rounded-lg bg-muted/50 border border-border flex items-center">
                 <span className="text-14 text-muted-foreground">{formatDate(createdAt)}</span>
               </div>

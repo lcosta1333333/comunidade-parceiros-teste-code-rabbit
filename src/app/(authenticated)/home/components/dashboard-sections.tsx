@@ -387,7 +387,7 @@ function HighlightItem({ post }: { post: any }) {
       <Link
         key={post.id}
         href={`/comunidade?openPostId=${post.id}`}
-        className="p-6 hover:bg-muted/30 transition-all cursor-pointer group"
+        className="block p-6 hover:bg-muted/30 transition-all cursor-pointer group"
       >
         <div className="flex gap-4">
           <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-background shadow-md">
@@ -396,6 +396,7 @@ function HighlightItem({ post }: { post: any }) {
                 src={post.avatar} 
                 alt={post.author} 
                 fill 
+                sizes="48px"
                 className="object-cover"
               />
             ) : (
@@ -411,9 +412,9 @@ function HighlightItem({ post }: { post: any }) {
               <span className="text-13 font-bold text-foreground">{post.author}</span>
               <span className="text-11 font-medium text-muted-foreground/60">{post.time}</span>
             </div>
-            <h4 className="text-17 font-bold text-foreground group-hover:text-primary transition-colors leading-tight tracking-tight line-clamp-2">
+            <h3 className="text-17 font-bold text-foreground group-hover:text-primary transition-colors leading-tight tracking-tight line-clamp-2">
               {post.title}
-            </h4>
+            </h3>
             <div className="flex items-center gap-4 mt-2">
               <div className="flex items-center gap-1.5 text-muted-foreground text-12">
                 <MessageCircle className="w-3.5 h-3.5" />
@@ -449,7 +450,7 @@ export function CommunityHighlightsSection({ posts }: { posts: any[] }) {
   const isFallback = posts?.length > 0 && posts.every((p: any) => p.isLatestFallback);
 
   return (
-    <section className="flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-700 delay-100 h-full">
+    <section className="flex flex-col gap-3 h-full">
       <h2 className="text-12 font-bold text-muted-foreground tracking-tight px-1">
         {isFallback ? (
           <>
@@ -479,11 +480,9 @@ export function CommunityHighlightsSection({ posts }: { posts: any[] }) {
 export function RecommendationsSection({ courses }: { courses: any[] }) {
   return (
     <section className="flex flex-col gap-3 h-full">
-      <div className="px-1">
-        <h2 className="text-12 font-bold text-muted-foreground tracking-tight">
-          <CMSLabel id="home.section.recommendations" fallback="Cursos recomendados para você" />
-        </h2>
-      </div>
+      <h2 className="text-12 font-bold text-muted-foreground tracking-tight px-1">
+        <CMSLabel id="home.section.recommendations" fallback="Cursos recomendados para você" />
+      </h2>
       
       <div className="flex flex-col divide-y divide-border border rounded-2xl bg-card shadow-sm overflow-hidden flex-1">
         {courses.map((course) => (
@@ -501,9 +500,9 @@ export function RecommendationsSection({ courses }: { courses: any[] }) {
                   {course.type}
                 </span>
               )}
-              <h4 className="text-17 font-bold text-foreground group-hover:text-primary transition-colors leading-tight tracking-tight line-clamp-2">
+              <h3 className="text-17 font-bold text-foreground group-hover:text-primary transition-colors leading-tight tracking-tight line-clamp-2">
                 {course.title}
-              </h4>
+              </h3>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-1 transition-all" />
           </Link>

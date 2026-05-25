@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Loader2, Image as ImageIcon, Paperclip, X, ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
+import { ensureValidSupabaseSession } from "@/lib/supabase/auth-helper";
 import { useCreatePost } from "../hooks/use-create-post";
 import { useAuth } from "@/providers/auth-provider";
 import { updatePost } from "../api/update-post";
@@ -102,11 +103,29 @@ export function PostComposer({
   const [isUploading, setIsUploading] = useState(false);
   const isPublishing = isCreating || isUpdating || isUploading;
   
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const queryClient = useQueryClient();
 
   const titleInputRef = useRef<HTMLTextAreaElement>(null);
+  const subtitleInputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Ajuste automático da altura dos textareas para evitar sobreposições
+  useEffect(() => {
+    if (isOpen) {
+      const timer = setTimeout(() => {
+        if (titleInputRef.current) {
+          titleInputRef.current.style.height = "auto";
+          titleInputRef.current.style.height = `${titleInputRef.current.scrollHeight}px`;
+        }
+        if (subtitleInputRef.current) {
+          subtitleInputRef.current.style.height = "auto";
+          subtitleInputRef.current.style.height = `${subtitleInputRef.current.scrollHeight}px`;
+        }
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, title, subtitle]);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -181,6 +200,9 @@ export function PostComposer({
           const fileName = `${user.id}/${generatedPostId}/${timestamp}.${fileExt}`;
           const bucketName = process.env.NEXT_PUBLIC_STORAGE_BUCKET_FEED || 'feed_posts';
           
+          // Verificação de segurança da sessão do Supabase antes do upload
+          await ensureValidSupabaseSession(session, user.id);
+
           console.log("Iniciando upload da imagem otimizada...", fileName);
           
           const { data: uploadData, error: uploadError } = await supabase.storage
@@ -327,6 +349,7 @@ export function PostComposer({
 
           {/* Subtitle Input */}
           <textarea 
+            ref={subtitleInputRef}
             rows={1}
             value={subtitle}
             onChange={(e) => {
@@ -371,8 +394,12 @@ export function PostComposer({
 
           {/* Image Preview Area */}
           {imagePreview && (
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden group border border-border/40">
-              <img src={imagePreview} className="w-full h-full object-cover" alt="Preview" />
+            <div className="relative w-full overflow-hidden rounded-xl border border-border/40 bg-muted/30 flex items-center justify-center group">
+              <img 
+                src={imagePreview} 
+                className="w-full h-auto max-h-[400px] object-contain animate-in fade-in duration-300" 
+                alt="Preview" 
+              />
               <button 
                 onClick={() => {
                   setImageFile(null);

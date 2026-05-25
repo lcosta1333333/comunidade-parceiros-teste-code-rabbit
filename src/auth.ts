@@ -40,8 +40,8 @@ const providers: any[] = [
         let userId: string;
         let userEmail: string;
         let userMetadata: any = {};
-        let supabaseAccessToken: string | undefined = credentials?.token as string;
-        let supabaseRefreshToken: string | undefined = credentials?.refreshToken as string;
+        const supabaseAccessToken: string | undefined = credentials?.token as string;
+        const supabaseRefreshToken: string | undefined = credentials?.refreshToken as string;
 
         if (credentials?.token) {
           // Validar o token de acesso recebido do Supabase OAuth
@@ -58,34 +58,8 @@ const providers: any[] = [
           userMetadata = sbUser.user_metadata || {};
           console.log("✅ [CREDENTIALS] Token validated successfully. User ID:", userId);
         } else {
-          if (!credentials?.password) {
-            console.error("🚨 [CREDENTIALS] Missing password");
-            throw new Error("Senha é obrigatória");
-          }
-
-          // Validar contra Supabase Auth usando email e senha
-          console.log("📝 [CREDENTIALS] Signing in with Supabase password...");
-          const { data, error } = await supabase.auth.signInWithPassword({
-            email: credentials.email as string,
-            password: credentials.password as string,
-          });
-
-          if (error) {
-            console.error("🚨 [CREDENTIALS] Supabase auth error:", error.message);
-            throw new Error("Email ou senha inválidos");
-          }
-
-          if (!data?.user) {
-            console.error("🚨 [CREDENTIALS] No user returned from Supabase");
-            throw new Error("Email ou senha inválidos");
-          }
-
-          userId = data.user.id;
-          userEmail = data.user.email || (credentials.email as string);
-          userMetadata = data.user.user_metadata || {};
-          supabaseAccessToken = data.session?.access_token;
-          supabaseRefreshToken = data.session?.refresh_token;
-          console.log("✅ [CREDENTIALS] Supabase auth successful, user ID:", userId);
+          console.error("🚨 [CREDENTIALS] Password login attempts are blocked.");
+          throw new Error("Login por e-mail e senha desativado. Por favor, utilize o login com Google.");
         }
 
         // Buscar perfil completo (incluindo is_admin)

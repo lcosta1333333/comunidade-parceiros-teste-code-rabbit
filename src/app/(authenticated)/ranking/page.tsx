@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { RANK_LEVELS, getUserLevel, getNextLevel, getLevelProgress, getPointsToNextLevel } from "@/config/rank-levels";
 import { useActiveCampaign, useCampaignRanking } from "@/features/campaigns/hooks";
 import { CampaignDetailsModal } from "@/features/campaigns/components/campaign-details-modal";
+import { CampaignRulesModal } from "@/features/campaigns/components/campaign-rules-modal";
 import { 
   Infinity, 
   Trophy, 
@@ -29,8 +30,8 @@ import {
   DialogHeader, 
   DialogTitle, 
   DialogDescription,
-  DialogTrigger,
-  DialogFooter
+  DialogFooter,
+  DialogClose
 } from "@/components/ui/dialog";
 
 // Níveis importados de @/config/rank-levels (Fonte Única de Verdade)
@@ -46,6 +47,8 @@ const SCORING_RULES = [
 export default function RankingPage() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'general' | 'campaign'>('general');
+  const [isGeneralRulesOpen, setIsGeneralRulesOpen] = useState(false);
+  const [isCampaignRulesOpen, setIsCampaignRulesOpen] = useState(false);
   const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
   
   // Ranking Geral (Lifetime)
@@ -59,23 +62,26 @@ export default function RankingPage() {
   const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [userName, setUserName] = useState("");
 
+  const userId = user?.id;
+  const userEmail = user?.email;
+
   // Busca pontos + perfil do usuário atual para o cabeçalho
   useEffect(() => {
     let isMounted = true;
-    if (!user?.id) return;
+    if (!userId) return;
 
     async function fetchUserData() {
       try {
-        if (!user?.id) return;
+        if (!userId) return;
         const [{ data: stats }, { data: profile }] = await Promise.all([
-          supabase.from('user_stats').select('total_points').eq('user_id', user!.id).maybeSingle(),
-          supabase.from('profiles').select('name, avatar_url').eq('id', user!.id).maybeSingle(),
+          supabase.from('user_stats').select('total_points').eq('user_id', userId).maybeSingle(),
+          supabase.from('profiles').select('name, avatar_url').eq('id', userId).maybeSingle(),
         ]);
 
         if (isMounted) {
           if (stats) setUserTotalPoints(stats.total_points || 0);
           
-          const finalName = profile?.name || user?.email?.split('@')[0] || "Membro";
+          const finalName = profile?.name || userEmail?.split('@')[0] || "Membro";
           setUserName(finalName);
           setUserAvatarUrl(profile?.avatar_url || null);
         }
@@ -88,14 +94,14 @@ export default function RankingPage() {
 
     // Inscrição em tempo real para pontos do usuário
     const channel = supabase
-      .channel(`user-stats-${user.id}`)
+      .channel(`user-stats-${userId}`)
       .on(
         'postgres_changes',
         { 
           event: 'UPDATE', 
           schema: 'public', 
           table: 'user_stats',
-          filter: `user_id=eq.${user.id}`
+          filter: `user_id=eq.${userId}`
         },
         (payload: any) => {
           if (isMounted && payload.new) {
@@ -109,7 +115,7 @@ export default function RankingPage() {
       isMounted = false; 
       supabase.removeChannel(channel);
     };
-  }, [user?.id]);
+  }, [userId, userEmail]);
 
   // Lógica de cálculo de Nível (usando fonte centralizada)
   const currentLevelInfo = getUserLevel(userTotalPoints);
@@ -261,67 +267,18 @@ export default function RankingPage() {
           })}
         </div>
         
-        <Dialog>
-          <DialogTrigger className="text-12 font-bold tracking-tight text-muted-foreground/60 hover:text-primary transition-colors inline-flex items-center gap-1.5 underline underline-offset-8 decoration-dotted">
-            Regras de Pontuação
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-2xl rounded-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-24 font-bold">
-                <CMSLabel id="ranking.dialog.title" fallback="Ranking & Gamificação" />
-              </DialogTitle>
-              <DialogDescription className="text-14 font-medium">
-                <CMSLabel id="ranking.dialog.description" fallback="Sua autoridade na plataforma é medida pelo seu engajamento e aprendizado." />
-              </DialogDescription>
-            </DialogHeader>
-
-              <div className="p-2 flex flex-col gap-10">
-                <section className="flex flex-col gap-4">
-                  <h4 className="text-11 font-bold tracking-tight text-primary"><CMSLabel id="ranking.dialog.how_title" fallback="Como pontuar?" /></h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {SCORING_RULES.map((rule) => {
-                      const Icon = rule.icon;
-                      return (
-                        <div key={rule.label} className="bg-muted/30 p-4 rounded-xl border border-border/20 flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center bg-white shadow-sm", rule.color)}>
-                              <Icon className="w-5 h-5" />
-                            </div>
-                            <span className="text-13 font-bold text-foreground">{rule.label}</span>
-                          </div>
-                          <span className={cn("text-14 font-bold", rule.color)}>+{rule.pts} XP</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                <section className="flex flex-col gap-4">
-                  <h4 className="text-11 font-bold tracking-tight text-primary"><CMSLabel id="ranking.dialog.tiers_title" fallback="Tiers de Autoridade" /></h4>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {RANK_LEVELS.map((level) => (
-                      <div key={level.id} className={cn("flex flex-col gap-1 p-3 rounded-xl border-l-4", level.bg, level.border)}>
-                        <span className={cn("text-13 font-bold leading-tight", level.color)}>
-                          {level.id}. {level.label}
-                        </span>
-                        <span className="text-12 text-muted-foreground/80 font-bold tracking-tight">
-                          {level.min_pts} XP
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              </div>
-
-
-
-            <DialogFooter className="mt-4">
-              <Button className="w-full font-bold tracking-tight h-12 rounded-lg shadow-lg">
-                <CMSLabel id="ranking.dialog.button" fallback="Entendi, valeu!" />
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <button
+          onClick={() => {
+            if (activeTab === 'campaign') {
+              setIsCampaignRulesOpen(true);
+            } else {
+              setIsGeneralRulesOpen(true);
+            }
+          }}
+          className="text-12 font-bold tracking-tight text-muted-foreground/60 hover:text-primary transition-colors inline-flex items-center gap-1.5 underline underline-offset-8 decoration-dotted"
+        >
+          Regras de Pontuação
+        </button>
       </div>
       
       {activeTab === 'campaign' ? (
@@ -386,6 +343,72 @@ export default function RankingPage() {
         <CampaignDetailsModal 
           open={isCampaignModalOpen}
           onOpenChange={setIsCampaignModalOpen}
+          campaign={activeCampaign}
+        />
+      )}
+
+      {/* Modais de Regras */}
+      <Dialog open={isGeneralRulesOpen} onOpenChange={setIsGeneralRulesOpen}>
+        <DialogContent className="sm:max-w-2xl rounded-2xl max-h-[80vh] flex flex-col overflow-hidden">
+          <DialogHeader className="shrink-0">
+            <DialogTitle className="text-24 font-bold">
+              <CMSLabel id="ranking.dialog.title" fallback="Ranking & Gamificação" />
+            </DialogTitle>
+            <DialogDescription className="text-14 font-medium">
+              <CMSLabel id="ranking.dialog.description" fallback="Sua autoridade na plataforma é medida pelo seu engajamento e aprendizado." />
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-8 custom-scrollbar">
+            <section className="flex flex-col gap-4">
+              <h4 className="text-11 font-bold tracking-tight text-primary"><CMSLabel id="ranking.dialog.how_title" fallback="Como pontuar?" /></h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {SCORING_RULES.map((rule) => {
+                  const Icon = rule.icon;
+                  return (
+                    <div key={rule.label} className="bg-muted/30 p-4 rounded-xl border border-border/20 flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center bg-white shadow-sm", rule.color)}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <span className="text-13 font-bold text-foreground">{rule.label}</span>
+                      </div>
+                      <span className={cn("text-14 font-bold", rule.color)}>+{rule.pts} XP</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="flex flex-col gap-4">
+              <h4 className="text-11 font-bold tracking-tight text-primary"><CMSLabel id="ranking.dialog.tiers_title" fallback="Tiers de Autoridade" /></h4>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {RANK_LEVELS.map((level) => (
+                  <div key={level.id} className={cn("flex flex-col gap-1 p-3 rounded-xl border-l-4", level.bg, level.border)}>
+                    <span className={cn("text-13 font-bold leading-tight", level.color)}>
+                      {level.id}. {level.label}
+                    </span>
+                    <span className="text-12 text-muted-foreground/80 font-bold tracking-tight">
+                      {level.min_pts} XP
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <DialogFooter className="mt-0 shrink-0">
+            <DialogClose render={<Button className="w-full font-bold tracking-tight h-12 rounded-lg shadow-lg" />}>
+              <CMSLabel id="ranking.dialog.button" fallback="Entendi, valeu!" />
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {activeCampaign && (
+        <CampaignRulesModal
+          open={isCampaignRulesOpen}
+          onOpenChange={setIsCampaignRulesOpen}
           campaign={activeCampaign}
         />
       )}

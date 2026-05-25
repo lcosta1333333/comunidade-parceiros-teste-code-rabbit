@@ -12,15 +12,7 @@ interface AuthContextType {
     name?: string;
     image?: string;
   } | null;
-  session: {
-    user: {
-      id: string;
-      email: string;
-      name?: string;
-      image?: string;
-      isAdmin: boolean;
-    };
-  } | null;
+  session: any | null;
   isAdmin: boolean;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -52,7 +44,7 @@ function AuthHook() {
           image: session.user.image,
         }
       : null,
-    session: session ? ({ user: session.user } as any) : null,
+    session: session,
     isAdmin: session?.user?.isAdmin ?? false,
     isAuthenticated,
     isLoading,
@@ -82,12 +74,22 @@ function AuthProviderContent({ children }: { children: React.ReactNode }) {
       if ((event === "SIGNED_IN" || event === "USER_UPDATED") && sbSession) {
         if (status === "unauthenticated") {
           console.log("📝 [AUTH STATE SYNC] Logging into NextAuth using Supabase credentials...");
-          await signIn("credentials", {
+          const result = await signIn("credentials", {
             email: sbSession.user.email,
             token: sbSession.access_token,
             refreshToken: sbSession.refresh_token,
             redirect: false,
           });
+
+          if (result?.ok) {
+            console.log("✅ [AUTH STATE SYNC] NextAuth sign in successful.");
+            if (window.location.pathname === "/login") {
+              console.log("🚀 [AUTH STATE SYNC] Redirecting to /home...");
+              window.location.href = "/home";
+            }
+          } else {
+            console.error("🚨 [AUTH STATE SYNC] NextAuth sign in failed:", result?.error);
+          }
         }
       }
     });
@@ -101,7 +103,8 @@ function AuthProviderContent({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (session?.user && (session as any).supabaseAccessToken) {
       supabase.auth.getSession().then(({ data: { session: sbSession } }: any) => {
-        if (!sbSession || sbSession.access_token !== (session as any).supabaseAccessToken) {
+        const isSameUser = sbSession?.user?.id === session.user.id;
+        if (!sbSession || !isSameUser) {
           console.log("📝 [AUTH STATE SYNC] Restoring Supabase session from NextAuth tokens...");
           supabase.auth.setSession({
             access_token: (session as any).supabaseAccessToken,

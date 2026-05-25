@@ -5,6 +5,8 @@ import { Upload, X, File, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase/client";
+import { useAuth } from "@/providers/auth-provider";
+import { ensureValidSupabaseSession } from "@/lib/supabase/auth-helper";
 
 interface FileUploadProps {
   onUpload: (url: string) => void;
@@ -23,8 +25,9 @@ export function FileUpload({
   maxSizeMB = 2,
   className 
 }: FileUploadProps) {
+  const { user, session } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
-  const [preview, setPreview] = useState<string | null>(initialUrl || null);
+  const [preview, setPreview] = useState(initialUrl || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = async (file: File) => {
@@ -45,6 +48,8 @@ export function FileUpload({
       const fileExt = file.name.split('.').pop();
       const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
       const filePath = `thumbnails/${fileName}`;
+
+      await ensureValidSupabaseSession(session, user?.id);
 
       const { error } = await supabase.storage
         .from(bucket)
