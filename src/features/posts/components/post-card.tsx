@@ -227,11 +227,11 @@ export function PostCard({ post, onClick, className }: PostCardProps) {
           )}
 
           {post.imageUrl && !post.lessonId && (
-            <div className="mt-3 relative w-full aspect-video rounded-xl overflow-hidden border border-border/40 bg-muted/30">
+            <div className="mt-3 relative w-full overflow-hidden rounded-xl border border-border/40 bg-muted/30 flex items-center justify-center">
               <img 
                 src={post.imageUrl} 
                 alt={post.title} 
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                className="w-full h-auto max-h-[400px] object-contain transition-transform duration-500 group-hover:scale-[1.01]"
                 loading="lazy"
               />
             </div>

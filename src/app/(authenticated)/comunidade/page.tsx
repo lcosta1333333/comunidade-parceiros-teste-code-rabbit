@@ -41,9 +41,9 @@ const POST_TEMPLATES = [
     icon: Trophy,
     label: "Compartilhar um case",
     color: "text-emerald-600 bg-emerald-50 border-emerald-200",
-    title: "Case de sucesso: ",
-    subtitle: "Veja como eu consegui resultado aplicando essa estratégia",
-    body: "**Contexto:**\n\n**O que eu fiz:**\n\n**Resultado:**\n\n**Dica principal:**\n",
+    title: "",
+    subtitle: "",
+    body: "",
     titlePlaceholder: "Case de sucesso: minha estratégia com...",
   },
   {
@@ -51,9 +51,9 @@ const POST_TEMPLATES = [
     icon: Lightbulb,
     label: "Compartilhar uma dica",
     color: "text-amber-600 bg-amber-50 border-amber-200",
-    title: "Dica: ",
+    title: "",
     subtitle: "",
-    body: "**A dica:**\n\n**Por que funciona:**\n\n**Como aplicar:**\n",
+    body: "",
     titlePlaceholder: "Dica: como melhorar sua...",
   },
   {
@@ -61,9 +61,9 @@ const POST_TEMPLATES = [
     icon: Wrench,
     label: "Indicar uma ferramenta",
     color: "text-purple-600 bg-purple-50 border-purple-200",
-    title: "Ferramenta: ",
-    subtitle: "Por que eu uso e recomendo essa ferramenta",
-    body: "**O que é:**\n\n**Para que serve:**\n\n**O que eu amei nela:**\n\n**Link:**\n",
+    title: "",
+    subtitle: "",
+    body: "",
     titlePlaceholder: "Ferramenta: nome da ferramenta que recomendo",
   },
 ];
@@ -316,6 +316,7 @@ function ComunidadeContent() {
           
           {/* COLUNA PRINCIPAL (FEED) */}
           <main className="lg:col-span-8 flex flex-col gap-6 min-w-0">
+            <h1 className="sr-only">Comunidade de Parceiros Promo</h1>
             
             {/* TOP COMPOSER (Input Rápido) */}
             <div 

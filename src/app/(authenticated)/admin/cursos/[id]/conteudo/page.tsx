@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   ChevronLeft, Plus, Edit, Trash2, GripVertical, 
@@ -32,11 +32,7 @@ export default function AdminCourseContentPage() {
   const [moduleModal, setModuleModal] = useState<{ open: boolean; module: Module | null }>({ open: false, module: null });
   const [lessonModal, setLessonModal] = useState<{ open: boolean; moduleId: string; lesson: Lesson | null }>({ open: false, moduleId: "", lesson: null });
 
-  useEffect(() => {
-    fetchData();
-  }, [courseId]);
-
-  async function fetchData() {
+  const fetchData = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await coursesApi.getCourseDetail(courseId);
@@ -47,7 +43,11 @@ export default function AdminCourseContentPage() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [courseId, router]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   async function handleDeleteModule(id: string) {
     if (!confirm("Tem certeza? Todas as aulas deste módulo serão deletadas.")) return;

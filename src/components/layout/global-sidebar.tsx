@@ -167,7 +167,7 @@ export function GlobalSidebar() {
       />
       <SidebarHeader className="flex flex-col pt-4 px-4 pb-2 transition-all duration-300 ease-in-out">
         <div className="flex items-center gap-4 w-full h-6 relative">
-          <Link href="/home" className="flex items-center shrink-0">
+          <Link href="/home" aria-label="Página Inicial Parceiros Promo" className="flex items-center shrink-0">
             <Logo 
               variant="symbol" 
               theme="color" 
@@ -215,7 +215,7 @@ export function GlobalSidebar() {
             const ItemIcon = item.icon || Settings;
             return (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href}>
+                <Link href={item.href} aria-label={item.label}>
                   <SidebarMenuButton
                     isActive={isActive}
                     tooltip={item.label}
@@ -254,7 +254,7 @@ export function GlobalSidebar() {
                 return (
                   <SidebarMenu className="px-2" key={item.href}>
                     <SidebarMenuItem>
-                      <Link href={item.href}>
+                      <Link href={item.href} aria-label={item.label}>
                         <SidebarMenuButton
                           isActive={isActive}
                           tooltip={item.label}
@@ -312,7 +312,7 @@ export function GlobalSidebar() {
                             const isActive = pathname === item.href;
                             return (
                               <SidebarMenuItem key={item.href}>
-                                <Link href={item.href}>
+                                <Link href={item.href} aria-label={item.label}>
                                   <SidebarMenuButton
                                     isActive={isActive}
                                     tooltip={item.label}

@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mission, ProofData } from "../types";
 import { campaignsApi } from "../api";
+import { useAuth } from "@/providers/auth-provider";
+import { ensureValidSupabaseSession } from "@/lib/supabase/auth-helper";
 import { ImageIcon, LinkIcon, FileText, Loader2, CheckCircle2, X, Trophy, Info } from "lucide-react";
 import { MISSION_PROOF_ACCEPTED_EXTENSIONS, MISSION_PROOF_ACCEPTED_TYPES, MISSION_PROOF_MAX_SIZE_BYTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -39,6 +41,7 @@ function resolveError(err: unknown): string {
 
 export function MissionSubmissionModal({ mission, open, onOpenChange, onSuccess }: Props) {
   const queryClient = useQueryClient();
+  const { user, session } = useAuth();
   const [stage, setStage] = useState<Stage>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -110,6 +113,7 @@ export function MissionSubmissionModal({ mission, open, onOpenChange, onSuccess 
       if (imageFile) {
         setStage('uploading');
         setUploadProgress(30);
+        await ensureValidSupabaseSession(session, user?.id);
         const imageUrl = await campaignsApi.uploadMissionProofImage(imageFile, mission.id);
         setUploadProgress(100);
         proofData.image_url = imageUrl;

@@ -47,6 +47,7 @@ export function ContextSidebar() {
           variant="ghost" 
           size="icon-sm" 
           onClick={handleClose}
+          aria-label="Fechar painel"
           className="text-muted-foreground hover:text-foreground shrink-0 ml-2"
         >
           <X className="h-4 w-4" />

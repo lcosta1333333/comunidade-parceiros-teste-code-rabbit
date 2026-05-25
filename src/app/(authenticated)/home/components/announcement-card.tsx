@@ -126,7 +126,7 @@ export function AnnouncementCard({ announcement }: { announcement: Announcement 
               </Link>
             )}
             {announcement.is_dismissible && (
-              <button onClick={handleDismiss} className="p-1.5 rounded-full hover:bg-muted text-muted-foreground/40 hover:text-foreground transition-colors">
+              <button onClick={handleDismiss} aria-label="Ignorar aviso" className="p-1.5 rounded-full hover:bg-muted text-muted-foreground/40 hover:text-foreground transition-colors">
                 <X className="w-3 h-3" />
               </button>
             )}
@@ -186,6 +186,7 @@ export function AnnouncementCard({ announcement }: { announcement: Announcement 
           {announcement.is_dismissible && (
             <button 
               onClick={handleDismiss}
+              aria-label="Ignorar aviso"
               className="p-3 rounded-full hover:bg-black/5 text-muted-foreground/30 hover:text-foreground transition-all active:scale-90 shrink-0"
               title="Ignorar aviso"
             >
