@@ -129,11 +129,11 @@ export function PostCard({ post, onClick, className }: PostCardProps) {
         )}
       >
         {/* Header Info (Author Meta) */}
-        <header className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-s">
+        <header className="flex items-center justify-between w-full gap-2">
+          <div className="flex items-center gap-md flex-1 min-w-0">
             <button
               onClick={handleAuthorClick}
-              className="flex-shrink-0 w-8 h-8 bg-muted rounded-full flex flex-col items-center justify-center text-12 font-bold text-muted-foreground overflow-hidden border border-border/50 hover:opacity-80 transition-opacity"
+              className="flex-shrink-0 w-10 h-10 bg-muted rounded-full flex items-center justify-center text-12 font-bold text-muted-foreground overflow-hidden border border-border/50 hover:opacity-80 transition-opacity"
             >
               {post.author.avatarUrl ? (
                 <img src={post.author.avatarUrl} alt={post.author.name} className="w-full h-full object-cover" />
@@ -258,9 +258,9 @@ export function PostCard({ post, onClick, className }: PostCardProps) {
             </div>
           </div>
           
-          <div className="flex items-center gap-2xs px-2 py-1 text-14 font-bold text-primary md:opacity-0 md:translate-x-[-10px] md:group-hover:opacity-100 md:group-hover:translate-x-0 transition-all duration-300">
+          <div className="flex items-center gap-xs px-2 py-1.5 text-13 font-bold text-primary md:opacity-0 md:translate-x-[-12px] md:group-hover:opacity-100 md:group-hover:translate-x-0 transition-all duration-300">
             Abrir discussão
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-5 h-5 flex-shrink-0" />
           </div>
         </footer>
       </article>
