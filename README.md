@@ -2,6 +2,7 @@
 
 Plataforma de comunidade privada para afiliados do programa **Parceiros Promo** (Amo Promo).
 
+
 ## 🎯 Sobre
 
 Ambiente digital onde afiliados podem:
