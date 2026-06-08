@@ -2,7 +2,6 @@
 export const dynamic = 'force-dynamic';
 
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase/client";
 import { History, User, FileText, Flag, Shield, ToggleRight, Loader2, AlertCircle } from "lucide-react";
 import { formatTimeAgo } from "@/lib/utils/format-time-ago";
 import { cn } from "@/lib/utils";
@@ -30,18 +29,16 @@ export default function AdminAuditLogPage() {
   const { data: entries, isLoading, error } = useQuery<AuditEntry[]>({
     queryKey: ["admin_audit_log"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("admin_audit_log")
-        .select(`
-          id, action, target_type, target_id, performed_by, meta, created_at,
-          performer:profiles!performed_by (name, avatar_url)
-        `)
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (error) throw new Error(error.message);
+      const res = await fetch("/api/db-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ queryName: "adminGetAuditLogs" })
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
       return (data || []).map((e: any) => ({
         ...e,
-        performer: Array.isArray(e.performer) ? e.performer[0] : e.performer,
+        performer: { name: e.performer_name || "Membro", avatar_url: e.performer_avatar_url },
       }));
     },
     staleTime: 1000 * 30, // refresh a cada 30s

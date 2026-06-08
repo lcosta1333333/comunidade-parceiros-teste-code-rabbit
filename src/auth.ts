@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { supabase } from "@/lib/supabase/client";
+import { query } from "@/lib/db";
 
 declare module "next-auth" {
   interface User {
@@ -62,37 +63,27 @@ const providers: any[] = [
           throw new Error("Login por e-mail e senha desativado. Por favor, utilize o login com Google.");
         }
 
-        // Buscar perfil completo (incluindo is_admin)
-        console.log("📝 [CREDENTIALS] Fetching profile...");
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("id, name, avatar_url, is_admin")
-          .eq("id", userId)
-          .single();
+        // Buscar perfil completo (incluindo is_admin) no PostgreSQL
+        console.log("📝 [CREDENTIALS] Fetching profile from PostgreSQL...");
+        const { rows: profiles } = await query(
+          "SELECT id, name, avatar_url, is_admin FROM profiles WHERE id = $1",
+          [userId]
+        );
+        const profile = profiles[0];
 
-        if (profileError && profileError.code !== "PGRST116") {
-          console.error("🚨 [CREDENTIALS] Profile error:", profileError.message);
-          throw new Error("Perfil não encontrado");
-        }
-
-        // Se perfil não existe, criar automaticamente
+        // Se perfil não existe, criar automaticamente no PostgreSQL
         if (!profile) {
-          console.log("📝 [CREDENTIALS] Profile not found, creating...");
-          const { error: insertError } = await supabase
-            .from("profiles")
-            .insert({
-              id: userId,
-              name: userMetadata.full_name || userMetadata.name || userEmail.split("@")[0] || "",
-              avatar_url: userMetadata.avatar_url || null,
-              is_admin: false,
-            });
+          console.log("📝 [CREDENTIALS] Profile not found in PostgreSQL, creating...");
+          await query(
+            "INSERT INTO profiles (id, name, avatar_url, is_admin) VALUES ($1, $2, $3, false)",
+            [
+              userId,
+              userMetadata.full_name || userMetadata.name || userEmail.split("@")[0] || "",
+              userMetadata.avatar_url || null
+            ]
+          );
 
-          if (insertError) {
-            console.error("🚨 [CREDENTIALS] Error creating profile:", insertError);
-            throw new Error("Erro ao criar perfil");
-          }
-
-          console.log("✅ [CREDENTIALS] Profile created");
+          console.log("✅ [CREDENTIALS] Profile created in PostgreSQL");
 
           return {
             id: userId,
@@ -142,34 +133,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       if (account?.provider === "google") {
         try {
-          console.log("📝 [AUTH.JS] Processing Google login");
+          console.log("📝 [AUTH.JS] Processing Google login against PostgreSQL");
 
-          const { data: existingProfile, error: selectError } = await supabase
-            .from("profiles")
-            .select("id")
-            .eq("id", user.id)
-            .single();
+          const { rows: existingProfiles } = await query(
+            "SELECT id FROM profiles WHERE id = $1",
+            [user.id]
+          );
 
-          if (selectError && selectError.code !== "PGRST116") {
-            console.error("🚨 [AUTH.JS] Error checking profile:", selectError);
-            return false;
-          }
-
-          if (!existingProfile) {
-            console.log("📝 [AUTH.JS] Creating new profile for Google user");
-            const { error: insertError } = await supabase
-              .from("profiles")
-              .insert({
-                id: user.id,
-                name: user.name || "",
-                avatar_url: user.image || null,
-                is_admin: false,
-              });
-
-            if (insertError) {
-              console.error("🚨 [AUTH.JS] Error creating profile:", insertError);
-              return false;
-            }
+          if (existingProfiles.length === 0) {
+            console.log("📝 [AUTH.JS] Creating new profile for Google user in PostgreSQL");
+            await query(
+              "INSERT INTO profiles (id, name, avatar_url, is_admin) VALUES ($1, $2, $3, false)",
+              [
+                user.id,
+                user.name || "",
+                user.image || null,
+              ]
+            );
           }
           console.log("✅ [AUTH.JS] Google signin successful");
         } catch (error) {
@@ -192,13 +172,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
 
       if (account?.provider === "google") {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("is_admin")
-          .eq("id", user.id)
-          .single();
-
-        token.isAdmin = profile?.is_admin ?? false;
+        try {
+          const { rows: profiles } = await query(
+            "SELECT is_admin FROM profiles WHERE id = $1",
+            [user?.id || token.id]
+          );
+          token.isAdmin = profiles[0]?.is_admin ?? false;
+        } catch (err) {
+          console.error("🚨 [AUTH.JS] Error fetching admin status from PostgreSQL:", err);
+          token.isAdmin = false;
+        }
       }
 
       return token;
@@ -208,8 +191,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user) {
         session.user.id = token.id as string;
         session.user.isAdmin = token.isAdmin as boolean;
-        (session as any).supabaseAccessToken = token.supabaseAccessToken;
-        (session as any).supabaseRefreshToken = token.supabaseRefreshToken;
       }
       return session;
     },

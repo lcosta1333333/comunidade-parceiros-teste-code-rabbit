@@ -7,6 +7,7 @@ import { GlobalSidebar } from "@/components/layout/global-sidebar";
 import { ContextSidebar } from "@/components/layout/context-sidebar";
 import { SearchDialog } from "@/components/layout/search-dialog";
 import { ContextSidebarProvider } from "@/providers/context-sidebar-provider";
+import { MobileHeader } from "@/components/layout/mobile-header";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,6 +18,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <GlobalSidebar />
             <ContextSidebar />
             <main className="flex-1 flex flex-col w-full overflow-y-auto">
+              <MobileHeader />
               {children}
             </main>
           </div>

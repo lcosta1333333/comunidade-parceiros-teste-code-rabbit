@@ -6,7 +6,6 @@ import { useState, useEffect } from "react";
 import { RankingList } from "@/features/ranking/components/ranking-list";
 import { useRanking } from "@/features/ranking/hooks/use-ranking";
 import { useAuth } from "@/providers/auth-provider";
-import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { AppContainer } from "@/components/shared/app-container";
 import { Button } from "@/components/ui/button";
@@ -73,10 +72,25 @@ export default function RankingPage() {
     async function fetchUserData() {
       try {
         if (!userId) return;
-        const [{ data: stats }, { data: profile }] = await Promise.all([
-          supabase.from('user_stats').select('total_points').eq('user_id', userId).maybeSingle(),
-          supabase.from('profiles').select('name, avatar_url').eq('id', userId).maybeSingle(),
+        const [statsRes, profileRes] = await Promise.all([
+          fetch("/api/db-query", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ queryName: "getUserStats", args: [userId] })
+          }),
+          fetch("/api/db-query", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ queryName: "getUserProfile", args: [userId] })
+          })
         ]);
+
+        if (!statsRes.ok || !profileRes.ok) {
+          throw new Error("Erro na busca dos dados do usuário");
+        }
+
+        const stats = await statsRes.json();
+        const profile = await profileRes.json();
 
         if (isMounted) {
           if (stats) setUserTotalPoints(stats.total_points || 0);
@@ -92,28 +106,11 @@ export default function RankingPage() {
 
     fetchUserData();
 
-    // Inscrição em tempo real para pontos do usuário
-    const channel = supabase
-      .channel(`user-stats-${userId}`)
-      .on(
-        'postgres_changes',
-        { 
-          event: 'UPDATE', 
-          schema: 'public', 
-          table: 'user_stats',
-          filter: `user_id=eq.${userId}`
-        },
-        (payload: any) => {
-          if (isMounted && payload.new) {
-            setUserTotalPoints(payload.new.total_points || 0);
-          }
-        }
-      )
-      .subscribe();
+    const interval = setInterval(fetchUserData, 30000);
 
     return () => { 
       isMounted = false; 
-      supabase.removeChannel(channel);
+      clearInterval(interval);
     };
   }, [userId, userEmail]);
 

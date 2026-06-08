@@ -1,5 +1,3 @@
-import { supabase } from "@/lib/supabase/client";
-
 interface CreateCommentInput {
   postId: string;
   body: string;
@@ -7,27 +5,24 @@ interface CreateCommentInput {
   parentId?: string;
 }
 
-export const createComment = async ({ postId, body, authorId, parentId }: CreateCommentInput) => {
+export const createComment = async ({ postId, body, parentId }: CreateCommentInput) => {
   const trimmedBody = body.trim();
 
-  if (trimmedBody.length < 3) { // Reduzi para 3 para respostas rápidas de engajamento
+  if (trimmedBody.length < 3) {
     throw new Error("O comentário deve ter pelo menos 3 caracteres.");
   }
 
-  const { data, error } = await supabase
-    .from("comments")
-    .insert({
-      post_id: postId,
-      body: trimmedBody,
-      author_id: authorId,
-      parent_id: parentId,
-    })
-    .select()
-    .single();
+  const res = await fetch(`/api/posts/${postId}/comments`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ body: trimmedBody, parentId }),
+  });
 
-  if (error) {
-    throw new Error(error.message);
+  if (!res.ok) {
+    throw new Error(await res.text() || "Erro ao criar comentário");
   }
 
-  return data;
+  return res.json();
 };

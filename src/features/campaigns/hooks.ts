@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase/client';
 import { campaignsApi } from './api';
 import { MissionSubmissionWithDetails } from './types';
 import { toast } from 'sonner';
@@ -8,25 +6,6 @@ import { campaignQueryKeys } from './query-keys';
 
 // Hook global — busca todas as submissions pendentes (cross-campaign)
 export function useAdminAllPendingSubmissions() {
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const channel = supabase
-      .channel('admin-submissions-global')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'user_mission_submissions' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: campaignQueryKeys.adminPendingGlobal() });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
-
   return useInfiniteQuery({
     queryKey: campaignQueryKeys.adminPendingGlobal(),
     queryFn: ({ pageParam = 1 }) => campaignsApi.adminGetAllPendingSubmissions(pageParam as number, 20),
@@ -143,35 +122,10 @@ export function useActiveCampaign() {
 }
 
 export function useCampaignRanking(campaignId?: string) {
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (!campaignId) return;
-
-    const channel = supabase
-      .channel(`campaign-ranking-${campaignId}`)
-      .on(
-        'postgres_changes',
-        { 
-          event: '*', 
-          schema: 'public', 
-          table: 'user_campaign_xp',
-          filter: `campaign_id=eq.${campaignId}`
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: campaignQueryKeys.rankingByCampaign(campaignId) });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [campaignId, queryClient]);
-
   return useQuery({
     queryKey: campaignQueryKeys.rankingByCampaign(campaignId!),
     queryFn: () => campaignsApi.getCampaignRanking(campaignId!),
     enabled: !!campaignId,
+    refetchInterval: 30000, // Revalida a cada 30 segundos
   });
 }

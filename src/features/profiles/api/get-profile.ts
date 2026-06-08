@@ -1,19 +1,23 @@
-import { supabase } from "@/lib/supabase/client";
 import { Profile } from "@/features/profiles/types";
 
 export const getProfile = async (id: string): Promise<Profile | null> => {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, name, avatar_url, created_at')
-    .eq('id', id)
-    .single();
+  const res = await fetch("/api/db-query", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      queryName: "getProfile",
+      args: [id],
+    }),
+  });
 
-  if (error) {
-    if (error.code === 'PGRST116') {
-      return null; // Profile not found
-    }
-    throw new Error(error.message);
+  if (!res.ok) {
+    throw new Error(await res.text());
   }
+
+  const data = await res.json();
+  if (!data) return null;
 
   return {
     id: data.id,

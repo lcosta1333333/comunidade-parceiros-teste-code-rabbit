@@ -1,16 +1,16 @@
-import { supabase } from "@/lib/supabase/client";
-import { auth } from "@/auth";
-
 export const unfollowUser = async (followingId: string): Promise<void> => {
-  const session = await auth();
-  if (!session?.user) throw new Error("Não autenticado");
-  const user = session.user;
+  const res = await fetch("/api/db-query", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      queryName: "unfollowUser",
+      args: [followingId],
+    }),
+  });
 
-  const { error } = await supabase
-    .from('follows')
-    .delete()
-    .eq('follower_id', user.id)
-    .eq('following_id', followingId);
-
-  if (error) throw new Error(error.message);
+  if (!res.ok) {
+    throw new Error(await res.text());
+  }
 };
