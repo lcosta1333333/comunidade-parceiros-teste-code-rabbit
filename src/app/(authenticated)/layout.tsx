@@ -4,6 +4,7 @@ import { AppLayout } from "@/layouts/app-layout";
 import { useAuth } from "@/providers/auth-provider";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ProfileModalProvider } from "@/providers/profile-modal-provider";
 
 export default function AuthenticatedLayout({
   children,
@@ -29,5 +30,9 @@ export default function AuthenticatedLayout({
 
   if (!mounted) return null;
 
-  return <AppLayout>{children}</AppLayout>;
+  return (
+    <ProfileModalProvider>
+      <AppLayout>{children}</AppLayout>
+    </ProfileModalProvider>
+  );
 }

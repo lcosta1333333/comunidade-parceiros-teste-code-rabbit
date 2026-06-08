@@ -35,6 +35,7 @@ if (isConfigured) {
     auth: {
       getSession: () => Promise.resolve({ data: { session: null }, error: null }),
       getUser: () => Promise.resolve({ data: { user: null }, error: null }),
+      signOut: () => Promise.resolve({ error: null }),
       onAuthStateChange: () => ({
         data: {
           subscription: {

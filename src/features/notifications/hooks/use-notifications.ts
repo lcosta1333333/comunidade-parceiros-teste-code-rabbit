@@ -1,6 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase/client";
-import { useEffect } from "react";
 
 export interface Notification {
   id: string;
@@ -36,42 +34,37 @@ export function useNotifications(userId?: string) {
   const { data: notifications = [], isLoading } = useQuery({
     queryKey: ["notifications", userId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("notifications")
-        .select(`
-          *,
-          actor:actor_id (name, avatar_url)
-        `)
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(20);
-
-      if (error) {
-        console.warn("Notifications: Table not found or access denied. Returning empty state.", error.message);
-        return [] as Notification[];
+      const res = await fetch("/api/db-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ queryName: "getNotifications" })
+      });
+      if (!res.ok) {
+        throw new Error(await res.text());
       }
-      return (data || []) as Notification[];
+      return res.json() as Promise<Notification[]>;
     },
     enabled: !!userId,
+    staleTime: 1000 * 10,
+    refetchInterval: 30000, // Polling a cada 30 segundos para novas notificações
   });
 
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
   const markAsRead = useMutation({
     mutationFn: async (notificationId: string) => {
-      await supabase
-        .from("notifications")
-        .update({ is_read: true })
-        .eq("id", notificationId);
+      const res = await fetch("/api/db-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ queryName: "markNotificationAsRead", args: [notificationId] })
+      });
+      if (!res.ok) throw new Error(await res.text());
     },
     onMutate: async (notificationId: string) => {
-      // Cancel outgoing refetch queries
       await queryClient.cancelQueries({ queryKey: ["notifications", userId] });
 
-      // Snapshot the previous value
       const previousNotifications = queryClient.getQueryData<Notification[]>(["notifications", userId]);
 
-      // Optimistically update the cache
       queryClient.setQueryData<Notification[]>(["notifications", userId], (old = []) =>
         old.map(n => n.id === notificationId ? { ...n, is_read: true } : n)
       );
@@ -79,29 +72,29 @@ export function useNotifications(userId?: string) {
       return { previousNotifications };
     },
     onError: (_, __, context) => {
-      // Rollback on error
       if (context?.previousNotifications) {
         queryClient.setQueryData(["notifications", userId], context.previousNotifications);
       }
     },
     onSettled: () => {
-      // Always invalidate and refetch on settled (success or error)
       queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
     },
   });
 
   const markAllAsRead = useMutation({
     mutationFn: async () => {
-      await supabase.rpc('mark_all_notifications_as_read', { target_user_id: userId });
+      const res = await fetch("/api/db-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ queryName: "markAllNotificationsAsRead" })
+      });
+      if (!res.ok) throw new Error(await res.text());
     },
     onMutate: async () => {
-      // Cancel outgoing refetch queries
       await queryClient.cancelQueries({ queryKey: ["notifications", userId] });
 
-      // Snapshot the previous value
       const previousNotifications = queryClient.getQueryData<Notification[]>(["notifications", userId]);
 
-      // Optimistically update all notifications to is_read = true
       queryClient.setQueryData<Notification[]>(["notifications", userId], (old = []) =>
         old.map(n => ({ ...n, is_read: true }))
       );
@@ -109,36 +102,14 @@ export function useNotifications(userId?: string) {
       return { previousNotifications };
     },
     onError: (_, __, context) => {
-      // Rollback on error
       if (context?.previousNotifications) {
         queryClient.setQueryData(["notifications", userId], context.previousNotifications);
       }
     },
     onSettled: () => {
-      // Always invalidate and refetch on settled
       queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
     },
   });
-
-  // Realtime subscription
-  useEffect(() => {
-    if (!userId) return;
-
-    const channel = supabase
-      .channel(`notifications:${userId}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [userId, queryClient]);
 
   return {
     notifications,

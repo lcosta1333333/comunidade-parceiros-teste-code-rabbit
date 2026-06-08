@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFeatureFlags, FeatureFlag } from "@/hooks/use-feature-flag";
 import { useAuth } from "@/providers/auth-provider";
-import { supabase } from "@/lib/supabase/client";
 import { logAdminAction } from "@/lib/admin/audit-log";
 import { toast } from "sonner";
 import { ToggleLeft, ToggleRight, Zap, Loader2 } from "lucide-react";
@@ -23,12 +22,13 @@ export default function AdminFeatureFlagsPage() {
     const newValue = !flag.enabled;
 
     try {
-      const { error } = await supabase
-        .from("feature_flags")
-        .update({ enabled: newValue, updated_by: user?.id, updated_at: new Date().toISOString() })
-        .eq("key", flag.key);
+      const res = await fetch("/api/db-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ queryName: "adminUpdateFeatureFlag", args: [flag.key, newValue, user?.id] })
+      });
 
-      if (error) throw error;
+      if (!res.ok) throw new Error(await res.text());
 
       // Invalida o cache das flags
       await queryClient.invalidateQueries({ queryKey: ["feature_flags"] });

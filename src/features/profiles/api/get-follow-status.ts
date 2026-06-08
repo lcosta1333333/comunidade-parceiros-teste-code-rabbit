@@ -1,16 +1,21 @@
-import { supabase } from "@/lib/supabase/client";
-
 export const getFollowStatus = async (
   currentUserId: string,
   targetUserId: string
 ): Promise<boolean> => {
-  const { data, error } = await supabase
-    .from('follows')
-    .select('id')
-    .eq('follower_id', currentUserId)
-    .eq('following_id', targetUserId)
-    .maybeSingle();
+  const res = await fetch("/api/db-query", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      queryName: "getFollowStatus",
+      args: [currentUserId, targetUserId],
+    }),
+  });
 
-  if (error) throw new Error(error.message);
-  return !!data;
+  if (!res.ok) {
+    throw new Error(await res.text());
+  }
+
+  return res.json();
 };

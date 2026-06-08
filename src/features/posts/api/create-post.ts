@@ -1,4 +1,3 @@
-import { supabase } from "@/lib/supabase/client";
 import { PostCreateInput } from "../types";
 
 export const createPost = async (input: PostCreateInput) => {
@@ -6,26 +5,27 @@ export const createPost = async (input: PostCreateInput) => {
     title: input.title,
     subtitle: input.subtitle,
     body: input.body,
-    image_url: input.imageUrl,
-    author_id: input.authorId,
-    course_id: input.courseId,
-    lesson_id: input.lessonId,
-    course_title: input.courseTitle,
-    lesson_title: input.lessonTitle,
-    video_url: input.videoUrl,
+    imageUrl: input.imageUrl,
+    courseId: input.courseId,
+    lessonId: input.lessonId,
+    courseTitle: input.courseTitle,
+    lessonTitle: input.lessonTitle,
+    videoUrl: input.videoUrl,
   };
 
   if (input.id) insertData.id = input.id;
 
-  const { data, error } = await supabase
-    .from("posts")
-    .insert(insertData)
-    .select()
-    .single();
+  const res = await fetch("/api/posts", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(insertData),
+  });
 
-  if (error) {
-    throw new Error(error.message);
+  if (!res.ok) {
+    throw new Error(await res.text() || "Erro ao criar post");
   }
 
-  return data;
+  return res.json();
 };

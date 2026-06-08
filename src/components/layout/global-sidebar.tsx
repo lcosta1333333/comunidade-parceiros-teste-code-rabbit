@@ -88,11 +88,13 @@ export function GlobalSidebar() {
   const { data: pendingCount } = useQuery({
     queryKey: ["admin_pending_reports_count"],
     queryFn: async () => {
-      const { count } = await supabase
-        .from("reports")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "pending");
-      return count || 0;
+      const res = await fetch("/api/db-query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ queryName: "adminGetPendingReportsCount" })
+      });
+      if (!res.ok) throw new Error("Erro ao buscar contagem de denúncias");
+      return res.json() as Promise<number>;
     },
     enabled: !!user && isAdmin,
     staleTime: 1000 * 30,
@@ -114,24 +116,26 @@ export function GlobalSidebar() {
     setProfileName(fallbackName);
 
     const timeoutId = setTimeout(() => {
-      // Logic already handled by initial setProfileName above, 
-      // but keeping timeout for network edge cases if we want to force re-fetch
+      // Logic already handled by initial setProfileName above
     }, 3000);
 
-    supabase
-      .from("profiles")
-      .select("name, avatar_url")
-      .eq("id", user.id)
-      .single()
-      .then(({ data, error }: any) => {
+    fetch("/api/db-query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ queryName: "getUserProfile", args: [user.id] })
+    })
+      .then(async (res) => {
         clearTimeout(timeoutId);
+        if (!res.ok) throw new Error("Erro na busca do perfil");
+        const data = await res.json();
         if (data) {
           setProfileName(data.name || "");
           setAvatarUrl(data.avatar_url || null);
-        } else if (error) {
-          console.warn("Sidebar: Profile fetch failed, using fallback.", error.message);
-          setProfileName(user?.email?.split("@")[0] || "Membro");
         }
+      })
+      .catch((error) => {
+        console.warn("Sidebar: Profile fetch failed, using fallback.", error.message);
+        setProfileName(user?.email?.split("@")[0] || "Membro");
       });
 
     return () => clearTimeout(timeoutId);

@@ -1,5 +1,3 @@
-import { supabase } from "@/lib/supabase/client";
-
 export interface UserComment {
   id: string;
   body: string;
@@ -9,23 +7,20 @@ export interface UserComment {
 }
 
 export const getUserComments = async (userId: string): Promise<UserComment[]> => {
-  const { data, error } = await supabase
-    .from('comments')
-    .select(`
-      id, body, created_at, post_id,
-      posts:post_id (title)
-    `)
-    .eq('author_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(30);
+  const res = await fetch("/api/db-query", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      queryName: "getUserComments",
+      args: [userId],
+    }),
+  });
 
-  if (error) throw new Error(error.message);
+  if (!res.ok) {
+    throw new Error(await res.text());
+  }
 
-  return (data || []).map((c: any) => ({
-    id: c.id,
-    body: c.body,
-    createdAt: c.created_at,
-    postId: c.post_id,
-    postTitle: c.posts?.title || 'Post sem título',
-  }));
+  return res.json();
 };
