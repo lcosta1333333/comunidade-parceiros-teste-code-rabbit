@@ -109,3 +109,4 @@ src/
 
 **v0.1.0** — MVP em desenvolvimento ativo. Core loop funcional (login → feed → posts → cursos → ranking).
 # comunidade-pp
+# comunidade-parceiros-teste-code-rabbit
